@@ -1,1 +1,4 @@
+requestsFlask
+pyodbc
+python-dotenv
 requests
