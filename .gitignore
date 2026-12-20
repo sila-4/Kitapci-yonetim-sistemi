@@ -1,0 +1,18 @@
+
+# Python sanal ortamı
+.venv/
+venv/
+
+# Gizli bağlantı bilgileri
+.env
+.env.*
+
+# Python önbellek dosyaları
+__pycache__/
+*.py[cod]
+
+# Log dosyaları
+*.log
+
+# VS Code ayarları
+.vscode/
