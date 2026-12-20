@@ -1,0 +1,706 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+    --background: #10121b;
+    --surface: #181b27;
+    --surface-light: #202433;
+    --gold: #FF4FA3;
+    --text: #F5F1EA;
+    --muted: #A4A7B4;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.container {
+    width: 88%;
+    max-width: 1250px;
+    margin: auto;
+}
+
+
+/* NAVBAR */
+
+.navbar {
+    height: 85px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #ffffff0d;
+    background: #10121bf5;
+}
+
+.nav-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo-icon {
+    color: var(--gold);
+    margin-right: 7px;
+}
+
+.logo-dot {
+    color: var(--gold);
+}
+
+.nav-links {
+    display: flex;
+    gap: 38px;
+}
+
+.nav-links a {
+    color: var(--muted);
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--gold);
+}
+
+.nav-button {
+    padding: 12px 20px;
+    border: 1px solid #ff4fa350;
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.nav-button:hover {
+    background: var(--gold);
+    color: #10121b;
+}
+
+
+/* HERO */
+
+.hero {
+    overflow: hidden;
+    padding: 95px 0 100px;
+    background:
+        radial-gradient(
+            ellipse at 80% 50%,
+            #44372235,
+            transparent 45%
+        );
+}
+
+.hero-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 50px;
+}
+
+.subtitle {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.hero h1 {
+    margin-top: 24px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 6vw, 76px);
+    line-height: 1.15;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero-text > p {
+    margin-top: 23px;
+    max-width: 470px;
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 33px;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    padding: 15px 23px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.primary-button {
+    background: var(--gold);
+    color: #171820;
+}
+
+.primary-button:hover {
+    background: #ff8fc4;
+    transform: translateY(-3px);
+}
+
+.secondary-button {
+    border: 1px solid #ffffff25;
+    color: var(--text);
+}
+
+.secondary-button:hover {
+    border-color: var(--gold);
+}
+
+.hero-info {
+    display: flex;
+    gap: 55px;
+    margin-top: 55px;
+}
+
+.hero-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hero-info strong {
+    font-size: 23px;
+    color: var(--gold);
+}
+
+.hero-info span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* KITAP GÖRSELİ */
+
+.hero-visual {
+    position: relative;
+    min-height: 410px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.glow {
+    position: absolute;
+    width: 290px;
+    height: 290px;
+    background: #ff4fa325;
+}
+
+.book {
+    position: absolute;
+    width: 190px;
+    height: 280px;
+    border-radius: 5px 12px 12px 5px;
+    box-shadow: 20px 25px 45px #0008;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 25px;
+}
+
+.book-one {
+    z-index: 2;
+    background: linear-gradient(145deg, #FF69B4, #C2185B);
+    transform: rotate(-9deg) translateX(-65px);
+    border-left: 7px solid #7a1648;
+}
+
+.book-two {
+    z-index: 1;
+    background: linear-gradient(145deg, #344454, #172632);
+    transform: rotate(12deg) translateX(75px) translateY(20px);
+    border-left: 7px solid #101c27;
+}
+
+.book-line {
+    width: 35px;
+    height: 3px;
+    background: #ffe0ef;
+    margin-bottom: 35px;
+}
+
+.book-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.book-author {
+    margin-top: 20px;
+    font-size: 8px;
+    letter-spacing: 2px;
+}
+
+.floating-star {
+    position: absolute;
+    color: var(--gold);
+}
+
+.star-one {
+    top: 40px;
+    right: 50px;
+    font-size: 28px;
+}
+
+.star-two {
+    bottom: 35px;
+    left: 70px;
+    font-size: 35px;
+}
+
+.star-three {
+    top: 90px;
+    left: 50px;
+    font-size: 17px;
+}
+
+
+/* FEATURES */
+
+.features {
+    padding: 35px 0;
+    border-top: 1px solid #ffffff0c;
+    border-bottom: 1px solid #ffffff0c;
+    background: var(--surface);
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.feature-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.feature-icon {
+    font-size: 26px;
+}
+
+.feature-card h3 {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* BOOK SECTION */
+
+.books-section {
+    padding: 90px 0 100px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+}
+
+.section-heading h2 {
+    margin-top: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+}
+
+.section-heading p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.section-label {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.empty-books {
+    margin-top: 40px;
+    padding: 65px 20px;
+    background: var(--surface);
+    border: 1px solid #ffffff0c;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 20px;
+}
+
+.empty-books h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.empty-books p {
+    max-width: 500px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.database-status {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 9px 14px;
+    background: #224b372b;
+    border-radius: 20px;
+    color: #77c99b;
+    font-size: 11px;
+}
+
+
+/* FOOTER */
+
+footer {
+    padding: 30px 0;
+    background: #0c0e15;
+    border-top: 1px solid #ffffff0c;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-content p,
+.footer-content span:last-child {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .nav-links {
+        display: none;
+    }
+
+    .nav-button {
+        font-size: 11px;
+    }
+
+    .hero {
+        padding: 65px 0;
+    }
+
+    .hero-content {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+        min-height: 330px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .section-label {
+        display: none;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+}
+
+/* KITAP KARTLARI */
+
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.book-card {
+    background: #181b27;
+    border: 1px solid #ffffff12;
+    border-radius: 12px;
+    padding: 13px;
+    transition: 0.3s;
+}
+
+.book-card:hover {
+    transform: translateY(-7px);
+    border-color: #FF4FA350;
+    box-shadow: 0 12px 30px #0005;
+}
+
+.book-cover {
+    min-height: 230px;
+    padding: 22px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #FF69B4, #8e174f);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 5px 0 0 #00000020;
+}
+
+.book-card:nth-child(3n+2) .book-cover {
+    background: linear-gradient(145deg, #a83270, #421d51);
+}
+
+.book-card:nth-child(3n) .book-cover {
+    background: linear-gradient(145deg, #ed78b5, #743b83);
+}
+
+.cover-category {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #ffffffcf;
+}
+
+.book-cover h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.book-cover p {
+    font-size: 12px;
+    color: #ffffffd0;
+}
+
+.book-details {
+    padding: 17px 5px 7px;
+}
+
+.publisher {
+    font-size: 12px;
+    color: #a4a7b4;
+}
+
+.book-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    margin-top: 15px;
+}
+
+.book-price {
+    color: #FF4FA3;
+    font-size: 17px;
+}
+
+.stock-available {
+    color: #77c99b;
+    font-size: 10px;
+}
+
+.stock-empty {
+    color: #ff7777;
+    font-size: 10px;
+}
+
+@media (max-width: 900px) {
+    .books-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .books-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ADMIN KITAP EKLEME SAYFASI */
+
+.admin-page {
+    min-height: 100vh;
+    padding: 45px 20px;
+    background:
+        radial-gradient(circle at top right, #ff4fa315, transparent 40%),
+        #10121b;
+}
+
+.admin-container {
+    max-width: 750px;
+    margin: auto;
+}
+
+.back-link {
+    display: inline-block;
+    color: #FF8FC4;
+    margin-bottom: 35px;
+    font-size: 14px;
+}
+
+.admin-heading {
+    margin-bottom: 30px;
+}
+
+.admin-heading h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    margin-top: 12px;
+}
+
+.admin-heading p {
+    color: #a4a7b4;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.book-form {
+    background: #181b27;
+    border: 1px solid #ffffff12;
+    border-radius: 15px;
+    padding: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.form-group label {
+    color: #f5f1ea;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px;
+    background: #10121b;
+    border: 1px solid #ffffff20;
+    border-radius: 7px;
+    color: #f5f1ea;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #FF4FA3;
+}
+
+.form-group input[type="file"] {
+    cursor: pointer;
+}
+
+.form-group small {
+    color: #a4a7b4;
+    font-size: 11px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 7px;
+    background: #FF4FA3;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.submit-button:hover {
+    background: #e9368b;
+    transform: translateY(-2px);
+}
+
+.form-message {
+    padding: 14px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.form-message.success {
+    background: #224b3735;
+    color: #77c99b;
+}
+
+.form-message.error {
+    background: #652a3835;
+    color: #ff8b9b;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+    }
+
+    .book-form {
+        padding: 22px;
+    }
+}
+
