@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kitap Ekle | Kitaplık</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-page">
+
+    <div class="admin-container">
+
+        <a href="/" class="back-link">← Ana Sayfaya Dön</a>
+
+        <div class="admin-heading">
+            <span class="subtitle">YÖNETİCİ PANELİ</span>
+            <h1>Yeni Kitap Ekle</h1>
+            <p>Kitap bilgilerini girerek koleksiyonuna yeni kitap ekle.</p>
+        </div>
+
+
+        <!-- Bildirimler -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- Kitap Formu -->
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="book-form">
+
+            <div class="form-group">
+                <label>Kitap Adı</label>
+
+                <input
+                    type="text"
+                    name="kitap_adi"
+                    placeholder="Kitap adını giriniz"
+                    maxlength="255"
+                    required
+                >
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Yazar</label>
+
+                    <select name="yazar_id" required>
+                        <option value="">Yazar seçiniz</option>
+
+                        {% for yazar in yazarlar %}
+                            <option value="{{ yazar[0] }}">
+                                {{ yazar[1] }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Kategori</label>
+
+                    <select name="kategori_id" required>
+                        <option value="">Kategori seçiniz</option>
+
+                        {% for kategori in kategoriler %}
+                            <option value="{{ kategori[0] }}">
+                                {{ kategori[1] }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+                <label>Yayınevi</label>
+
+                <select name="yayinevi_id" required>
+                    <option value="">Yayınevi seçiniz</option>
+
+                    {% for yayinevi in yayinevleri %}
+                        <option value="{{ yayinevi[0] }}">
+                            {{ yayinevi[1] }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Fiyat (TL)</label>
+
+                    <input
+                        type="number"
+                        name="fiyat"
+                        placeholder="Örn: 250.00"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label>Stok Miktarı</label>
+
+                    <input
+                        type="number"
+                        name="stok"
+                        placeholder="Örn: 20"
+                        min="0"
+                        step="1"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+                <label>Kitap Kapak Görseli</label>
+
+                <input
+                    type="file"
+                    name="kapak"
+                    accept=".jpg,.jpeg,.png,.webp"
+                >
+
+                <small>JPG, JPEG, PNG veya WEBP - En fazla 5 MB.</small>
+            </div>
+
+
+            <button type="submit" class="submit-button">
+                Kitabı Kaydet
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

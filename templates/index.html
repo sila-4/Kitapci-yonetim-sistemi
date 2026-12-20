@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kitaplık | Online Kitapçı</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="container nav-content">
+
+            <a href="/" class="logo">
+                <span class="logo-icon">▰</span>
+                kitaplık<span class="logo-dot">.</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="/" class="active">Ana Sayfa</a>
+                <a href="#kitaplar">Kitaplar</a>
+                <a href="#ozellikler">Hakkımızda</a>
+            </nav>
+
+            <a href="#kitaplar" class="nav-button">
+                Koleksiyonu Keşfet
+                <span>→</span>
+            </a>
+
+        </div>
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="container hero-content">
+
+            <div class="hero-text">
+
+                <span class="subtitle">
+                    ✦ KİTAPLARIN YENİ ADRESİ
+                </span>
+
+                <h1>
+                    Her sayfa<br>
+                    yeni bir <span>dünya.</span>
+                </h1>
+
+                <p>
+                    Hayal gücünü keşfet, yeni bilgiler edin
+                    ve kendi hikâyeni yaz.
+                    Aradığın kitap burada seni bekliyor.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="#kitaplar" class="primary-button">
+                        Kitapları Keşfet →
+                    </a>
+
+                    <a href="#ozellikler" class="secondary-button">
+                        Daha Fazlası
+                    </a>
+                </div>
+
+                <div class="hero-info">
+                    <div>
+                        <strong>∞</strong>
+                        <span>Yeni dünyalar</span>
+                    </div>
+
+                    <div>
+                        <strong>01</strong>
+                        <span>Kitap tutkusu</span>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Dekoratif kitap görseli -->
+            <div class="hero-visual">
+
+                <div class="glow"></div>
+
+                <div class="book book-one">
+                    <div class="book-line"></div>
+                    <div class="book-title">HAYALLERİN<br>ÖTESİNDE</div>
+                    <div class="book-author">YENİ BİR BAŞLANGIÇ</div>
+                </div>
+
+                <div class="book book-two">
+                    <div class="book-title">KENDİNİ<br>KEŞFET</div>
+                    <div class="book-author">BİLGİ VE İLHAM</div>
+                </div>
+
+                <div class="floating-star star-one">✦</div>
+                <div class="floating-star star-two">✧</div>
+                <div class="floating-star star-three">✦</div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ÖZELLİKLER -->
+    <section class="features" id="ozellikler">
+
+        <div class="container feature-grid">
+
+            <div class="feature-card">
+                <span class="feature-icon">📚</span>
+                <div>
+                    <h3>Geniş Koleksiyon</h3>
+                    <p>Farklı kategorilerde kitaplar.</p>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🔎</span>
+                <div>
+                    <h3>Kolay Keşif</h3>
+                    <p>Aradığın kitaba kolayca ulaş.</p>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🛍️</span>
+                <div>
+                    <h3>Kolay Sipariş</h3>
+                    <p>Kitap alışverişini kolaylaştır.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+   
+<!-- KİTAPLAR -->
+<section class="books-section" id="kitaplar">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="subtitle">KEŞFETMEYE BAŞLA</span>
+                <h2>Kitap Dünyası</h2>
+                <p>Yeni hikâyeler ve yeni keşifler seni bekliyor.</p>
+            </div>
+
+            <span class="section-label">KOLEKSİYONUMUZ</span>
+
+        </div>
+
+
+        {% if db_error %}
+
+            <div class="empty-books">
+                <div class="empty-icon">⚠️</div>
+                <h3>Kitaplar yüklenemedi.</h3>
+                <p>Veritabanı bağlantısını ve SQL sorgusunu kontrol et.</p>
+            </div>
+
+        {% elif books %}
+
+            <div class="books-grid">
+
+                {% for book in books %}
+
+                    <article class="book-card">
+
+                        <div class="book-cover">
+
+                            <span class="cover-category">
+                                {{ book.category }}
+                            </span>
+
+                            <h3>{{ book.title }}</h3>
+
+                            <p>{{ book.author }}</p>
+
+                        </div>
+
+                        <div class="book-details">
+
+                            <span class="publisher">
+                                {{ book.publisher }}
+                            </span>
+
+                            <div class="book-bottom">
+
+                                <strong class="book-price">
+                                    {{ book.price }} TL
+                                </strong>
+
+                                {% if book.stock > 0 %}
+
+                                    <span class="stock-available">
+                                        Stokta: {{ book.stock }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="stock-empty">
+                                        Stokta yok
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-books">
+
+                <div class="empty-icon">📖</div>
+
+                <h3>Henüz kitap eklenmemiş.</h3>
+
+                <p>
+                    Kitaplar veritabanına eklendiğinde
+                    burada otomatik olarak görüntülenecek.
+                </p>
+
+                <span class="database-status">
+                    ● Veritabanı bağlantısı aktif
+                </span>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <div class="container footer-content">
+
+            <a href="/" class="logo">
+                kitaplık<span class="logo-dot">.</span>
+            </a>
+
+            <p>Her kitap yeni bir başlangıçtır.</p>
+
+            <span>© 2026 Kitaplık. Tüm hakları saklıdır.</span>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
