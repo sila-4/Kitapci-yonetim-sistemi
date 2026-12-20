@@ -704,3 +704,42 @@ footer {
     }
 }
 
+/* GERCEK KITAP KAPAKLARI */
+
+.book-cover {
+    height: 260px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #202433;
+}
+
+.book-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #202433;
+}
+
+.cover-placeholder {
+    height: 100%;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(145deg, #FF69B4, #8e174f);
+}
+
+.book-title {
+    color: #f5f1ea;
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.book-author {
+    color: #a4a7b4;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+

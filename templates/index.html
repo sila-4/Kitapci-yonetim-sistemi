@@ -179,51 +179,62 @@
 
                 {% for book in books %}
 
-                    <article class="book-card">
+                    
+<article class="book-card">
 
-                        <div class="book-cover">
+    <div class="book-cover">
 
-                            <span class="cover-category">
-                                {{ book.category }}
-                            </span>
+        {% if book.cover %}
 
-                            <h3>{{ book.title }}</h3>
+            <img
+                src="{{ url_for('static', filename=book.cover) }}"
+                alt="{{ book.title }}"
+                class="book-image"
+            >
 
-                            <p>{{ book.author }}</p>
+        {% else %}
 
-                        </div>
+            <div class="cover-placeholder">
+                <span>{{ book.category }}</span>
+                <h3>{{ book.title }}</h3>
+                <p>{{ book.author }}</p>
+            </div>
 
-                        <div class="book-details">
+        {% endif %}
 
-                            <span class="publisher">
-                                {{ book.publisher }}
-                            </span>
+    </div>
 
-                            <div class="book-bottom">
+    <div class="book-details">
 
-                                <strong class="book-price">
-                                    {{ book.price }} TL
-                                </strong>
+        <h3 class="book-title">{{ book.title }}</h3>
 
-                                {% if book.stock > 0 %}
+        <p class="book-author">{{ book.author }}</p>
 
-                                    <span class="stock-available">
-                                        Stokta: {{ book.stock }}
-                                    </span>
+        <span class="publisher">
+            {{ book.publisher }}
+        </span>
 
-                                {% else %}
+        <div class="book-bottom">
 
-                                    <span class="stock-empty">
-                                        Stokta yok
-                                    </span>
+            <strong class="book-price">
+                {{ book.price }} TL
+            </strong>
 
-                                {% endif %}
+            {% if book.stock > 0 %}
+                <span class="stock-available">
+                    Stokta: {{ book.stock }}
+                </span>
+            {% else %}
+                <span class="stock-empty">
+                    Stokta yok
+                </span>
+            {% endif %}
 
-                            </div>
+        </div>
 
-                        </div>
+    </div>
 
-                    </article>
+</article>
 
                 {% endfor %}
 
