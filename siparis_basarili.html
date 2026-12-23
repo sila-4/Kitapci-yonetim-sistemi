@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sipariş Başarılı | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .success-container {
+            max-width: 620px;
+            margin: 75px auto;
+            padding: 44px 32px;
+            text-align: center;
+            background: #181b27;
+            border: 1px solid #ffffff18;
+            border-radius: 16px;
+        }
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            background: rgba(255, 79, 163, 0.16);
+            border: 1px solid rgba(255, 79, 163, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            color: #ff4fa3;
+        }
+        .success-container h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+        .success-total {
+            color: #ff4fa3;
+            font-size: 32px;
+            margin: 22px 0;
+        }
+        .success-meta {
+            text-align: left;
+            background: #10121b;
+            border: 1px solid #ffffff12;
+            border-radius: 10px;
+            padding: 18px;
+            margin: 24px 0 28px;
+            font-size: 13px;
+            display: grid;
+            gap: 10px;
+        }
+        .success-meta div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .success-meta span { color: var(--muted); }
+        .success-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'partials/navbar.html' %}
+
+    <main class="success-container">
+        {% include 'partials/flashes.html' %}
+
+        <div class="success-icon">✓</div>
+        <h1>Siparişiniz Alındı!</h1>
+        <p style="color:var(--muted);">Siparişiniz başarıyla oluşturuldu ve işleme alındı.</p>
+
+        <h2 class="success-total">{{ "%.2f"|format(siparis.total) }} TL</h2>
+
+        <div class="success-meta">
+            <div><span>Sipariş Numarası</span><strong>#{{ siparis.id }}</strong></div>
+            <div><span>Tarih</span><strong>{{ siparis.date }}</strong></div>
+            <div><span>Durum</span><span class="status-badge {{ durum_sinifi(siparis.status) }}">{{ siparis.status }}</span></div>
+            <div><span>Ödeme Yöntemi</span><strong>{{ siparis.payment_method }}</strong></div>
+            <div><span>Telefon</span><strong>{{ siparis.phone }}</strong></div>
+            <div><span>Teslimat Adresi</span><strong style="text-align:right;">{{ siparis.address }}</strong></div>
+        </div>
+
+        <div class="success-actions">
+            <a href="{{ url_for('siparis_detay', siparis_id=siparis.id) }}" class="primary-button">Sipariş Detayını Gör</a>
+            <a href="{{ url_for('siparislerim') }}" class="secondary-button">Tüm Siparişlerim</a>
+            <a href="{{ url_for('index') }}" class="secondary-button">Alışverişe Devam Et →</a>
+        </div>
+    </main>
+
+</body>
+</html>

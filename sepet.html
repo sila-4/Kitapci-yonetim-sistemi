@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alışveriş Sepetim | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .cart-container {
+            max-width: 1000px;
+            margin: 50px auto 80px;
+            padding: 0 20px;
+        }
+        .cart-header {
+            margin-bottom: 24px;
+        }
+        .cart-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            margin-top: 8px;
+        }
+        .cart-item {
+            display: grid;
+            grid-template-columns: 96px 1fr auto;
+            gap: 22px;
+            align-items: center;
+            padding: 20px;
+            margin: 15px 0;
+            background: #181b27;
+            border: 1px solid #ffffff15;
+            border-radius: 14px;
+        }
+        .cart-cover {
+            width: 88px;
+            height: 118px;
+            object-fit: contain;
+            background: #202433;
+            border-radius: 8px;
+        }
+        .cart-price {
+            color: #ff4fa3;
+            font-weight: 700;
+        }
+        .cart-total {
+            text-align: right;
+            padding: 28px;
+            margin-top: 28px;
+            background: #181b27;
+            border: 1px solid #ffffff15;
+            border-radius: 14px;
+        }
+        .cart-quantity {
+            width: 72px;
+            padding: 9px 10px;
+            border-radius: 7px;
+            background: #10121b;
+            border: 1px solid #ffffff25;
+            color: var(--text);
+            font-family: inherit;
+        }
+        .cart-remove {
+            background: transparent;
+            color: #ff7b8a;
+            border: 1px solid #ff7b8a40;
+            border-radius: 7px;
+            cursor: pointer;
+            padding: 7px 12px;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .cart-remove:hover {
+            background: #ff7b8a20;
+        }
+        .cart-item form {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .cart-update-btn {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 7px;
+            background: #ff4fa3;
+            color: #10121b;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .cart-empty {
+            text-align: center;
+            padding: 70px 20px;
+            background: #181b27;
+            border: 1px solid #ffffff15;
+            border-radius: 14px;
+        }
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+        @media (max-width: 650px) {
+            .cart-item {
+                grid-template-columns: 75px 1fr;
+            }
+            .cart-item > div:last-child {
+                grid-column: 1 / -1;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'partials/navbar.html' %}
+
+    <main class="cart-container">
+        <div class="cart-header">
+            <span class="subtitle">ALIŞVERİŞİN</span>
+            <h1>Sepetim 🛒</h1>
+        </div>
+
+        {% include 'partials/flashes.html' %}
+
+        {% if sepet_urunleri %}
+            {% for item in sepet_urunleri %}
+                <article class="cart-item">
+                    <div>
+                        {% if item.cover and item.cover.startswith('http') %}
+                            <img src="{{ item.cover }}" class="cart-cover" alt="{{ item.title }}">
+                        {% elif item.cover %}
+                            <img src="{{ url_for('static', filename=item.cover) }}" class="cart-cover" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="cart-cover cover-placeholder" style="padding:10px; font-size:11px;">{{ item.title }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <a href="{{ url_for('kitap_detay', kitap_id=item.id) }}">
+                            <h3 style="margin-bottom:4px;">{{ item.title }}</h3>
+                        </a>
+                        <p style="color:var(--muted); font-size:13px; margin-bottom:6px;">{{ item.author }}</p>
+                        <p class="cart-price">{{ "%.2f"|format(item.price) }} TL</p>
+
+                        <form action="{{ url_for('sepet_guncelle', kitap_id=item.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input
+                                type="number"
+                                name="miktar"
+                                class="cart-quantity"
+                                min="0"
+                                max="{{ item.stock }}"
+                                value="{{ item.quantity }}"
+                                aria-label="Adet"
+                            >
+                            <button type="submit" class="cart-update-btn">Güncelle</button>
+                            <small style="color:var(--muted); font-size:11px;">(Maks: {{ item.stock }})</small>
+                        </form>
+                    </div>
+
+                    <div style="text-align:right;">
+                        <div style="font-size:18px; font-weight:700; margin-bottom:8px;">
+                            {{ "%.2f"|format(item.subtotal) }} TL
+                        </div>
+                        <form action="{{ url_for('sepet_sil', kitap_id=item.id) }}" method="POST" style="margin-top:0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="cart-remove">Kaldır</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+
+            <div class="cart-total">
+                <p style="color:var(--muted); font-size:13px;">Toplam Tutar</p>
+                <h2 class="cart-price" style="font-size:32px; margin-top:6px;">
+                    {{ "%.2f"|format(toplam_tutar) }} TL
+                </h2>
+
+                <div class="cart-actions">
+                    <a href="{{ url_for('index') }}#kitaplar" class="secondary-button">Alışverişe Devam Et</a>
+                    <a href="{{ url_for('siparis_tamamla') }}" class="primary-button">Siparişi Tamamla →</a>
+                </div>
+
+                <p style="color:var(--muted); font-size:12px; margin-top:16px;">
+                    Sipariş adımında Kredi Kartı, Havale/EFT veya Kapıda Ödeme (Demo) yöntemlerinden birini seçebilirsiniz.
+                </p>
+            </div>
+        {% else %}
+            <div class="cart-empty">
+                <div style="font-size:46px; margin-bottom:16px;">🛒</div>
+                <h2>Sepetin şu an boş.</h2>
+                <p style="color:var(--muted); margin-top:10px;">Beğendiğin kitapları keşfetmeye başla.</p>
+                <br>
+                <a href="{{ url_for('index') }}#kitaplar" class="primary-button">Kitapları Keşfet →</a>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <a href="{{ url_for('index') }}" class="logo">kitaplık<span class="logo-dot">.</span></a>
+            <p>Her kitap yeni bir başlangıçtır.</p>
+            <span>© 2026 Kitaplık.</span>
+        </div>
+    </footer>
+
+</body>
+</html>

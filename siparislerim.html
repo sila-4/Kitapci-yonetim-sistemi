@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siparişlerim | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    {% include 'partials/navbar.html' %}
+
+    <main class="orders-page container">
+        <div class="orders-header">
+            <div>
+                <span class="subtitle">HESABIM</span>
+                <h1 class="page-serif-title">Siparişlerim</h1>
+                <p style="color:var(--muted); margin-top:8px;">Geçmiş ve aktif tüm kitap siparişlerinizi buradan takip edebilirsiniz.</p>
+            </div>
+            <a href="{{ url_for('index') }}#kitaplar" class="primary-button">Alışverişe Devam Et →</a>
+        </div>
+
+        {% include 'partials/flashes.html' %}
+
+        <!-- ÖZET KARTLAR -->
+        <section class="orders-stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Toplam Sipariş</span>
+                <strong class="stat-value">{{ ozet.toplam_siparis }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Aktif Sipariş</span>
+                <strong class="stat-value" style="color:#74b9ff;">{{ ozet.aktif_siparis }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Teslim Edilen</span>
+                <strong class="stat-value" style="color:#77c99b;">{{ ozet.teslim_edilen }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Toplam Harcama</span>
+                <strong class="stat-value" style="color:var(--gold);">{{ "%.2f"|format(ozet.toplam_harcama) }} TL</strong>
+            </div>
+        </section>
+
+        <!-- DURUM FİLTRESİ -->
+        <div class="filter-pills">
+            <a href="{{ url_for('siparislerim') }}" class="filter-pill {% if not durum_filtre %}active{% endif %}">Tümü</a>
+            {% for d in siparis_durumlari %}
+                <a href="{{ url_for('siparislerim', durum=d) }}" class="filter-pill {% if durum_filtre == d %}active{% endif %}">{{ d }}</a>
+            {% endfor %}
+        </div>
+
+        {% if siparisler %}
+            <div class="orders-list">
+                {% for s in siparisler %}
+                    <article class="order-card">
+                        <div class="order-card-head">
+                            <div class="order-meta-group">
+                                <div>
+                                    <span>SİPARİŞ NO</span>
+                                    <strong>#{{ s.id }}</strong>
+                                </div>
+                                <div>
+                                    <span>TARİH</span>
+                                    <strong>{{ s.date }}</strong>
+                                </div>
+                                <div>
+                                    <span>ÖDEME</span>
+                                    <strong>{{ s.payment_method }}</strong>
+                                </div>
+                                <div>
+                                    <span>TOPLAM</span>
+                                    <strong style="color:var(--gold);">{{ "%.2f"|format(s.total) }} TL</strong>
+                                </div>
+                            </div>
+                            <span class="status-badge {{ durum_sinifi(s.status) }}">{{ s.status }}</span>
+                        </div>
+
+                        <div class="order-items-preview">
+                            {% for item in s.kalemler %}
+                                <div class="order-item-row">
+                                    <div class="order-item-info">
+                                        {% if item.cover and item.cover.startswith('http') %}
+                                            <img src="{{ item.cover }}" alt="{{ item.title }}" class="order-thumb">
+                                        {% elif item.cover %}
+                                            <img src="{{ url_for('static', filename=item.cover) }}" alt="{{ item.title }}" class="order-thumb">
+                                        {% else %}
+                                            <div class="order-thumb order-thumb-placeholder">📖</div>
+                                        {% endif %}
+                                        <div>
+                                            <a href="{{ url_for('kitap_detay', kitap_id=item.book_id) }}" class="order-item-title">{{ item.title }}</a>
+                                            <p class="order-item-sub">{{ item.author }} • {{ item.quantity }} adet × {{ "%.2f"|format(item.unit_price) }} TL</p>
+                                        </div>
+                                    </div>
+                                    <strong class="order-item-subtotal">{{ "%.2f"|format(item.subtotal) }} TL</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="order-card-foot">
+                            <div class="order-delivery-info">
+                                <span>📍 {{ s.address }}</span>
+                                <span>📞 {{ s.phone }}</span>
+                            </div>
+                            <div class="order-card-actions">
+                                <a href="{{ url_for('siparis_detay', siparis_id=s.id) }}" class="btn-outline-sm">Detayları Gör</a>
+                                {% if s.can_cancel %}
+                                    <form action="{{ url_for('siparis_iptal', siparis_id=s.id) }}" method="POST" onsubmit="return confirm('#{{ s.id }} numaralı siparişi iptal etmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button type="submit" class="btn-danger-sm">İptal Et</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-books">
+                <div class="empty-icon">📦</div>
+                <h3>{% if durum_filtre %}'{{ durum_filtre }}' durumunda siparişiniz yok.{% else %}Henüz bir siparişiniz bulunmuyor.{% endif %}</h3>
+                <p>Kitap koleksiyonumuzu inceleyip ilk siparişinizi kolayca oluşturabilirsiniz.</p>
+                <br>
+                <a href="{{ url_for('index') }}#kitaplar" class="primary-button">Kitapları Keşfet →</a>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <a href="{{ url_for('index') }}" class="logo">kitaplık<span class="logo-dot">.</span></a>
+            <p>Her kitap yeni bir başlangıçtır.</p>
+            <span>© 2026 Kitaplık. Tüm hakları saklıdır.</span>
+        </div>
+    </footer>
+
+</body>
+</html>

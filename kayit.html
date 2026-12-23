@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üye Ol | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .auth-container {
+            max-width: 450px;
+            margin: 65px auto;
+            padding: 36px;
+            background: #181b27;
+            border: 1px solid #ffffff18;
+            border-radius: 16px;
+        }
+        .auth-container h1 {
+            font-family: 'Playfair Display', serif;
+            margin: 8px 0 24px;
+            font-size: 34px;
+        }
+        .auth-container label { display: block; margin: 16px 0 7px; color: #c7cad6; font-size: 13px; font-weight: 600; }
+        .auth-container input {
+            width: 100%; padding: 13px; box-sizing: border-box;
+            background: #10121b; color: white;
+            border: 1px solid #ffffff25; border-radius: 8px;
+            font-family: inherit;
+        }
+        .auth-container input:focus { outline: none; border-color: #ff4fa3; }
+        .auth-container button[type="submit"] {
+            width: 100%; margin-top: 24px; padding: 14px;
+            border: 0; border-radius: 8px; background: #ff4fa3;
+            color: #10121b; font-weight: 700; font-size: 14px; cursor: pointer;
+            transition: 0.2s;
+        }
+        .auth-container button[type="submit"]:hover { background: #ff7ebc; }
+        .auth-container a { color: #ff4fa3; }
+    </style>
+</head>
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <main class="auth-container">
+        <span class="subtitle">KİTAPLIK AİLESİNE KATIL</span>
+        <h1>Üye Ol</h1>
+
+        {% include 'partials/flashes.html' %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="ad_soyad">Ad Soyad</label>
+            <input id="ad_soyad" name="ad_soyad" maxlength="100" placeholder="Adınız Soyadınız" required>
+
+            <label for="email">E-posta</label>
+            <input id="email" type="email" name="email" maxlength="100" placeholder="ornek@kitaplik.com" required>
+
+            <label for="sifre">Şifre</label>
+            <input id="sifre" type="password" name="sifre" minlength="8" placeholder="En az 8 karakter" required>
+
+            <label for="sifre_tekrar">Şifre Tekrar</label>
+            <input id="sifre_tekrar" type="password" name="sifre_tekrar" minlength="8" placeholder="Şifrenizi tekrar girin" required>
+
+            <button type="submit">Üye Ol</button>
+        </form>
+
+        <p style="margin-top:22px; color:var(--muted); font-size:14px;">
+            Zaten üye misin?
+            <a href="{{ url_for('giris') }}">Giriş yap</a>
+        </p>
+    </main>
+</body>
+</html>

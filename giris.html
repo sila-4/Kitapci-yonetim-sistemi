@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .auth-container {
+            max-width: 450px;
+            margin: 65px auto;
+            padding: 36px;
+            background: #181b27;
+            border: 1px solid #ffffff18;
+            border-radius: 16px;
+        }
+        .auth-container h1 {
+            font-family: 'Playfair Display', serif;
+            margin: 8px 0 24px;
+            font-size: 34px;
+        }
+        .auth-container label { display: block; margin: 16px 0 7px; color: #c7cad6; font-size: 13px; font-weight: 600; }
+        .auth-container input {
+            width: 100%; padding: 13px; box-sizing: border-box;
+            background: #10121b; color: white;
+            border: 1px solid #ffffff25; border-radius: 8px;
+            font-family: inherit;
+        }
+        .auth-container input:focus { outline: none; border-color: #ff4fa3; }
+        .auth-container button[type="submit"] {
+            width: 100%; margin-top: 24px; padding: 14px;
+            border: 0; border-radius: 8px; background: #ff4fa3;
+            color: #10121b; font-weight: 700; font-size: 14px; cursor: pointer;
+            transition: 0.2s;
+        }
+        .auth-container button[type="submit"]:hover { background: #ff7ebc; }
+        .auth-container a { color: #ff4fa3; }
+    </style>
+</head>
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <main class="auth-container">
+        <span class="subtitle">TEKRAR HOŞ GELDİN</span>
+        <h1>Giriş Yap</h1>
+
+        {% include 'partials/flashes.html' %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+
+            <label for="email">E-posta</label>
+            <input id="email" type="email" name="email" placeholder="ornek@kitaplik.com" required>
+
+            <label for="sifre">Şifre</label>
+            <input id="sifre" type="password" name="sifre" placeholder="••••••••" required>
+
+            <button type="submit">Giriş Yap</button>
+        </form>
+
+        <p style="margin-top:22px; color:var(--muted); font-size:14px;">
+            Henüz üye değil misin?
+            <a href="{{ url_for('kayit_ol') }}">Üye ol</a>
+        </p>
+    </main>
+</body>
+</html>

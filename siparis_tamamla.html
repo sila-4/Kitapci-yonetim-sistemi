@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siparişi Tamamla | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    {% include 'partials/navbar.html' %}
+
+    <main class="checkout-container">
+        <span class="subtitle">SON ADIM</span>
+        <h1 class="page-serif-title">Siparişi Tamamla</h1>
+
+        {% include 'partials/flashes.html' %}
+
+        <div class="checkout-grid">
+            <!-- TESLİMAT VE DEMO ÖDEME -->
+            <section class="checkout-card">
+                <form method="POST" id="checkoutForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <h2 class="checkout-section-title">1. Teslimat Bilgileri</h2>
+
+                    <div class="form-group">
+                        <label for="teslimat_adresi">Teslimat Adresi</label>
+                        <textarea
+                            id="teslimat_adresi"
+                            name="teslimat_adresi"
+                            rows="3"
+                            maxlength="500"
+                            placeholder="Mahalle, sokak, bina no, daire, ilçe / il..."
+                            required
+                        >{{ form_data.get('teslimat_adresi', '') }}</textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label for="teslimat_telefonu">Telefon Numarası</label>
+                        <input
+                            id="teslimat_telefonu"
+                            type="tel"
+                            name="teslimat_telefonu"
+                            maxlength="20"
+                            placeholder="05XX XXX XX XX"
+                            value="{{ form_data.get('teslimat_telefonu', '') }}"
+                            required
+                        >
+                    </div>
+
+                    <h2 class="checkout-section-title" style="margin-top: 32px;">2. Ödeme Yöntemi <span class="demo-badge">DEMO MODU</span></h2>
+
+                    <div class="payment-options">
+                        {% set selected_method = form_data.get('odeme_yontemi', 'kredi_karti_demo') %}
+
+                        <label class="payment-option-card {% if selected_method == 'kredi_karti_demo' %}active{% endif %}">
+                            <input type="radio" name="odeme_yontemi" value="kredi_karti_demo" {% if selected_method == 'kredi_karti_demo' %}checked{% endif %}>
+                            <div>
+                                <strong>💳 Kredi / Banka Kartı (Demo)</strong>
+                                <small>Anında demo onay — gerçek çekim yapılmaz</small>
+                            </div>
+                        </label>
+
+                        <label class="payment-option-card {% if selected_method == 'havale_demo' %}active{% endif %}">
+                            <input type="radio" name="odeme_yontemi" value="havale_demo" {% if selected_method == 'havale_demo' %}checked{% endif %}>
+                            <div>
+                                <strong>🏦 Havale / EFT (Demo)</strong>
+                                <small>Test banka havalesi bildirimi</small>
+                            </div>
+                        </label>
+
+                        <label class="payment-option-card {% if selected_method == 'kapida_odeme_demo' %}active{% endif %}">
+                            <input type="radio" name="odeme_yontemi" value="kapida_odeme_demo" {% if selected_method == 'kapida_odeme_demo' %}checked{% endif %}>
+                            <div>
+                                <strong>📦 Kapıda Ödeme (Demo)</strong>
+                                <small>Teslimat anında ödeme — sipariş 'Onay Bekliyor' açılır</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- DEMO KART FORMU -->
+                    <div id="demoCardPanel" class="demo-payment-panel">
+                        <div class="demo-card-preview">
+                            <div class="demo-card-top">
+                                <span>KİTAPLIK DEMO PAY</span>
+                                <span>TEST KARTI</span>
+                            </div>
+                            <div class="demo-card-number" id="previewNumber">•••• •••• •••• ••••</div>
+                            <div class="demo-card-bottom">
+                                <div>
+                                    <small>KART SAHİBİ</small>
+                                    <div id="previewName">AD SOYAD</div>
+                                </div>
+                                <div>
+                                    <small>SKT</small>
+                                    <div id="previewExpiry">AA/YY</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                            <span style="font-size:12px; color:var(--muted);">Gerçek kart bilgilerinizi girmeyin.</span>
+                            <button type="button" class="btn-outline-sm" id="fillDemoCardBtn">✦ Test Kartı Doldur</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kart_sahibi">Kart Üzerindeki Ad Soyad</label>
+                            <input id="kart_sahibi" name="kart_sahibi" maxlength="100" placeholder="Örn: Test Kullanıcı" value="{{ form_data.get('kart_sahibi', '') }}">
+                        </div>
+
+                        <div class="form-group" style="margin-top: 14px;">
+                            <label for="kart_numarasi">Kart Numarası (16 Hane)</label>
+                            <input id="kart_numarasi" name="kart_numarasi" maxlength="19" placeholder="4242 4242 4242 4242" value="{{ form_data.get('kart_numarasi', '') }}">
+                        </div>
+
+                        <div class="form-row" style="margin-top: 14px;">
+                            <div class="form-group">
+                                <label for="kart_son_kullanma">Son Kullanma (AA/YY)</label>
+                                <input id="kart_son_kullanma" name="kart_son_kullanma" maxlength="5" placeholder="12/28" value="{{ form_data.get('kart_son_kullanma', '') }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="kart_cvv">CVV</label>
+                                <input id="kart_cvv" name="kart_cvv" maxlength="4" placeholder="123" value="{{ form_data.get('kart_cvv', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DEMO HAVALE BİLGİSİ -->
+                    <div id="demoHavalePanel" class="demo-payment-panel" style="display:none;">
+                        <p style="font-size:13px; line-height:1.8; color:var(--muted);">
+                            <strong style="color:var(--text);">Demo Banka Bilgileri (Test Amaçlı):</strong><br>
+                            Alıcı: Kitaplık Online Kitapçı A.Ş. (Demo)<br>
+                            IBAN: <code>TR00 0000 0000 0000 0000 0000 00</code><br>
+                            Siparişi onayladığınızda demo ödeme kaydı otomatik oluşturulacaktır.
+                        </p>
+                    </div>
+
+                    <!-- KAPIDA ÖDEME BİLGİSİ -->
+                    <div id="demoKapidaPanel" class="demo-payment-panel" style="display:none;">
+                        <p style="font-size:13px; line-height:1.8; color:var(--muted);">
+                            Siparişiniz <strong style="color:#ffd166;">Onay Bekliyor</strong> durumunda oluşturulacak,
+                            ödeme kaydı teslimat sonrasında yönetici panelinden işlenebilecektir.
+                        </p>
+                    </div>
+
+                    <p class="checkout-note">
+                        🔒 Bu ödeme adımı proje geliştirme ve test amaçlı demo modunda çalışmaktadır. Gerçek banka, kart veya para transferi yapılmaz; kart numarası saklanmaz.
+                    </p>
+
+                    <button type="submit" class="submit-button" style="margin-top: 20px;">
+                        Siparişi Onayla ({{ "%.2f"|format(toplam) }} TL)
+                    </button>
+                </form>
+            </section>
+
+            <!-- SİPARİŞ ÖZETİ -->
+            <aside class="checkout-card checkout-summary-sticky">
+                <h2 class="checkout-section-title">Sipariş Özeti</h2>
+                {% for urun in urunler %}
+                    <div class="checkout-item">
+                        <div>
+                            <strong>{{ urun.title }}</strong>
+                            <p style="color:var(--muted); font-size:12px; margin-top:4px;">{{ urun.quantity }} adet × {{ "%.2f"|format(urun.price) }} TL</p>
+                        </div>
+                        <strong style="white-space:nowrap;">{{ "%.2f"|format(urun.subtotal) }} TL</strong>
+                    </div>
+                {% endfor %}
+                <div class="checkout-total-row">
+                    <span>Genel Toplam</span>
+                    <strong>{{ "%.2f"|format(toplam) }} TL</strong>
+                </div>
+                <a href="{{ url_for('sepet') }}" class="secondary-button" style="display:block; text-align:center; margin-top:18px;">
+                    ← Sepete Dön
+                </a>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            const radios = document.querySelectorAll('input[name="odeme_yontemi"]');
+            const cardPanel = document.getElementById('demoCardPanel');
+            const havalePanel = document.getElementById('demoHavalePanel');
+            const kapidaPanel = document.getElementById('demoKapidaPanel');
+            const cardInputs = ['kart_sahibi', 'kart_numarasi', 'kart_son_kullanma', 'kart_cvv'].map(id => document.getElementById(id));
+
+            function syncPaymentUI() {
+                const selected = document.querySelector('input[name="odeme_yontemi"]:checked')?.value || 'kredi_karti_demo';
+                document.querySelectorAll('.payment-option-card').forEach(el => {
+                    el.classList.toggle('active', el.querySelector('input').value === selected);
+                });
+                const isCard = selected === 'kredi_karti_demo';
+                cardPanel.style.display = isCard ? 'block' : 'none';
+                havalePanel.style.display = selected === 'havale_demo' ? 'block' : 'none';
+                kapidaPanel.style.display = selected === 'kapida_odeme_demo' ? 'block' : 'none';
+                cardInputs.forEach(inp => { inp.required = isCard; });
+            }
+
+            radios.forEach(r => r.addEventListener('change', syncPaymentUI));
+            syncPaymentUI();
+
+            const numInput = document.getElementById('kart_numarasi');
+            const nameInput = document.getElementById('kart_sahibi');
+            const expInput = document.getElementById('kart_son_kullanma');
+            const cvvInput = document.getElementById('kart_cvv');
+
+            function updatePreview() {
+                const digits = numInput.value.replace(/\D/g, '').slice(0, 16);
+                numInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+                document.getElementById('previewNumber').textContent = numInput.value || '•••• •••• •••• ••••';
+                document.getElementById('previewName').textContent = (nameInput.value || 'AD SOYAD').toUpperCase();
+                document.getElementById('previewExpiry').textContent = expInput.value || 'AA/YY';
+            }
+
+            numInput.addEventListener('input', updatePreview);
+            nameInput.addEventListener('input', updatePreview);
+            expInput.addEventListener('input', function() {
+                const d = expInput.value.replace(/\D/g, '').slice(0, 4);
+                expInput.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+                updatePreview();
+            });
+            updatePreview();
+
+            document.getElementById('fillDemoCardBtn').addEventListener('click', function() {
+                nameInput.value = '{{ kullanici_adi or "Test Kullanıcı" }}';
+                numInput.value = '4242 4242 4242 4242';
+                expInput.value = '12/28';
+                cvvInput.value = '424';
+                updatePreview();
+            });
+        })();
+    </script>
+</body>
+</html>
