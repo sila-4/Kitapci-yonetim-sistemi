@@ -3,7 +3,7 @@ CREATE TABLE Kullanicilar (
     AdSoyad NVARCHAR(100) NOT NULL,
     Email NVARCHAR(100) UNIQUE NOT NULL,
     Sifre NVARCHAR(255) NOT NULL,
-    Rol NVARCHAR(20) DEFAULT 'Müşteri',
+    Rol NVARCHAR(20) DEFAULT N'Müşteri',
     KayitTarihi DATETIME DEFAULT GETDATE()
 );
 GO
@@ -17,25 +17,31 @@ GO
 CREATE TABLE Yazarlar (
     YazarID INT PRIMARY KEY IDENTITY(1,1),
     YazarAdi NVARCHAR(100) NOT NULL,
-    Biyografi NVARCHAR(MAX)
+    Biyografi NVARCHAR(MAX) NULL
 );
 GO
 
 CREATE TABLE Yayinevleri (
     YayineviID INT PRIMARY KEY IDENTITY(1,1),
     YayineviAdi NVARCHAR(100) NOT NULL,
-    IletisimBilgisi NVARCHAR(255)
+    IletisimBilgisi NVARCHAR(255) NULL
 );
 GO
 
 CREATE TABLE Kitaplar (
     KitapID INT PRIMARY KEY IDENTITY(1,1),
-    KitapAdi NVARCHAR(255) NOT NULL,
+    KitapAdi NVARCHAR(500) NOT NULL,
     YazarID INT NOT NULL,
     KategoriID INT NOT NULL,
     YayineviID INT NOT NULL,
-    Fiyat DECIMAL(18,2) NOT NULL CHECK (Fiyat >= 0), 
-    StokMiktari INT NOT NULL DEFAULT 0 CHECK (StokMiktari >= 0), 
+    Fiyat DECIMAL(18,2) NOT NULL CHECK (Fiyat >= 0),
+    StokMiktari INT NOT NULL DEFAULT 0 CHECK (StokMiktari >= 0),
+    KapakResmi NVARCHAR(500) NULL,
+    ISBN NVARCHAR(30) NULL,
+    Aciklama NVARCHAR(MAX) NULL,
+    YayinTarihi NVARCHAR(50) NULL,
+    TedarikciStokMiktari INT NULL DEFAULT 0,
+    FiyatGuncellemeTarihi DATETIME NULL,
     FOREIGN KEY (YazarID) REFERENCES Yazarlar(YazarID),
     FOREIGN KEY (KategoriID) REFERENCES Kategoriler(KategoriID),
     FOREIGN KEY (YayineviID) REFERENCES Yayinevleri(YayineviID)
@@ -46,8 +52,10 @@ CREATE TABLE Siparisler (
     SiparisID INT PRIMARY KEY IDENTITY(1,1),
     KullaniciID INT NOT NULL,
     SiparisTarihi DATETIME DEFAULT GETDATE(),
-    ToplamTutar DECIMAL(18,2) NOT NULL DEFAULT 0, 
-    Durum NVARCHAR(50) DEFAULT 'Onay Bekliyor',
+    ToplamTutar DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Durum NVARCHAR(50) DEFAULT N'Onay Bekliyor',
+    TeslimatAdresi NVARCHAR(500) NULL,
+    TeslimatTelefonu NVARCHAR(20) NULL,
     FOREIGN KEY (KullaniciID) REFERENCES Kullanicilar(KullaniciID)
 );
 GO
@@ -67,7 +75,7 @@ CREATE TABLE Odemeler (
     OdemeID INT PRIMARY KEY IDENTITY(1,1),
     SiparisID INT NOT NULL,
     OdemeTarihi DATETIME DEFAULT GETDATE(),
-    OdemeYontemi NVARCHAR(50) NOT NULL, 
+    OdemeYontemi NVARCHAR(50) NOT NULL,
     OdenenTutar DECIMAL(18,2) NOT NULL CHECK (OdenenTutar > 0),
     FOREIGN KEY (SiparisID) REFERENCES Siparisler(SiparisID)
 );
@@ -87,7 +95,7 @@ BEGIN
         WHERE k.StokMiktari < i.Adet
     )
     BEGIN
-        RAISERROR ('Sipariş edilen bazı kitaplar için yeterli stok bulunmamaktadır. İşlem iptal edildi.', 16, 1);
+        RAISERROR (N'Sipariş edilen bazı kitaplar için yeterli stok bulunmamaktadır. İşlem iptal edildi.', 16, 1);
         ROLLBACK TRANSACTION;
         RETURN;
     END
@@ -130,14 +138,14 @@ BEGIN
     SET NOCOUNT ON;
 
     UPDATE s
-    SET s.Durum = 'Ödendi'
+    SET s.Durum = N'Ödendi'
     FROM Siparisler s
     INNER JOIN inserted i ON s.SiparisID = i.SiparisID;
 END;
 GO
 
 CREATE VIEW vw_SiparisOzetleri AS
-SELECT 
+SELECT
     s.SiparisID,
     u.AdSoyad AS MusteriAdi,
     s.SiparisTarihi,
