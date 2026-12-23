@@ -1,0 +1,98 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Kullanıcı Yönetimi{% endblock %}
+{% block page_kicker %}YETKİ &amp; ÜYELİK{% endblock %}
+{% block page_title %}Kullanıcılar ({{ kullanicilar|length }}){% endblock %}
+
+{% block content %}
+    <div class="admin-split-grid">
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Yeni Kullanıcı / Yönetici Ekle</h2>
+            <form action="{{ url_for('admin_kullanici_ekle') }}" method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="ad_soyad">Ad Soyad *</label>
+                    <input id="ad_soyad" name="ad_soyad" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-posta *</label>
+                    <input id="email" type="email" name="email" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="sifre">Şifre (En az 8 karakter) *</label>
+                    <input id="sifre" type="password" name="sifre" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label for="rol">Rol</label>
+                    <select id="rol" name="rol">
+                        <option value="Müşteri">Müşteri</option>
+                        <option value="Yönetici">Yönetici</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-button" style="padding:13px;">+ Kullanıcı Oluştur</button>
+            </form>
+        </section>
+
+        <section class="admin-panel-card">
+            <form method="GET" action="{{ url_for('admin_kullanicilar') }}" class="admin-filter-bar" style="margin-bottom:18px;">
+                <input type="text" name="search" value="{{ search }}" placeholder="Ad veya e-posta ara..." class="admin-input" style="flex:1;">
+                <button type="submit" class="btn-accent-md">Ara</button>
+                {% if search %}<a href="{{ url_for('admin_kullanicilar') }}" class="btn-outline-md">Temizle</a>{% endif %}
+            </form>
+
+            {% if kullanicilar %}
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Kullanıcı</th>
+                                <th>Kayıt Tarihi</th>
+                                <th>Sipariş</th>
+                                <th>Rol</th>
+                                <th>Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in kullanicilar %}
+                                <tr>
+                                    <td class="muted-cell">#{{ u.id }}</td>
+                                    <td>
+                                        <div><strong>{{ u.name }}</strong> {% if u.id == kullanici_id %}<span class="count-pill" style="margin-left:6px;">Siz</span>{% endif %}</div>
+                                        <small class="muted-sub">{{ u.email }}</small>
+                                    </td>
+                                    <td class="muted-cell">{{ u.created_at }}</td>
+                                    <td><span class="count-pill">{{ u.order_count }}</span></td>
+                                    <td>
+                                        <form action="{{ url_for('admin_kullanici_rol_guncelle', kullanici_id=u.id) }}" method="POST" class="inline-stock-form">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <select name="rol" class="mini-select" {% if u.id == kullanici_id %}disabled{% endif %}>
+                                                <option value="Müşteri" {% if not u.is_admin %}selected{% endif %}>Müşteri</option>
+                                                <option value="Yönetici" {% if u.is_admin %}selected{% endif %}>Yönetici</option>
+                                            </select>
+                                            {% if u.id != kullanici_id %}
+                                                <button type="submit" class="btn-accent-sm">✓</button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                    <td>
+                                        {% if u.id != kullanici_id %}
+                                            <form action="{{ url_for('admin_kullanici_sil', kullanici_id=u.id) }}" method="POST" onsubmit="return confirm('{{ u.name }} kullanıcısını silmek istediğinize emin misiniz?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                <button type="submit" class="btn-danger-sm">Sil</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="muted-sub">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-panel-text">Kullanıcı bulunamadı.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

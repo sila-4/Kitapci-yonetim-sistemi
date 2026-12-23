@@ -1,0 +1,74 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Yayınevleri{% endblock %}
+{% block page_kicker %}VERİ TABLOLARI{% endblock %}
+{% block page_title %}Yayınevleri ({{ yayinevleri|length }}){% endblock %}
+
+{% block content %}
+    <div class="admin-split-grid">
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Yeni Yayınevi Ekle</h2>
+            <form action="{{ url_for('admin_yayinevi_ekle') }}" method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="yayinevi_adi">Yayınevi Adı *</label>
+                    <input id="yayinevi_adi" name="yayinevi_adi" maxlength="100" placeholder="Örn: Yapı Kredi Yayınları" required>
+                </div>
+                <div class="form-group">
+                    <label for="iletisim">İletişim Bilgisi</label>
+                    <input id="iletisim" name="iletisim" maxlength="255" placeholder="Web sitesi, e-posta veya telefon...">
+                </div>
+                <button type="submit" class="submit-button" style="padding:13px;">+ Yayınevi Ekle</button>
+            </form>
+        </section>
+
+        <section class="admin-panel-card">
+            <form method="GET" action="{{ url_for('admin_yayinevleri') }}" class="admin-filter-bar" style="margin-bottom:18px;">
+                <input type="text" name="search" value="{{ search }}" placeholder="Yayınevi ara..." class="admin-input" style="flex:1;">
+                <button type="submit" class="btn-accent-md">Ara</button>
+                {% if search %}<a href="{{ url_for('admin_yayinevleri') }}" class="btn-outline-md">Temizle</a>{% endif %}
+            </form>
+
+            {% if yayinevleri %}
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Yayınevi &amp; İletişim</th>
+                                <th>Kitap</th>
+                                <th>Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for y in yayinevleri %}
+                                <tr>
+                                    <td class="muted-cell">#{{ y.id }}</td>
+                                    <td>
+                                        <form action="{{ url_for('admin_yayinevi_duzenle', yayinevi_id=y.id) }}" method="POST" style="display:flex; flex-direction:column; gap:6px;">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <div class="inline-stock-form">
+                                                <input type="text" name="yayinevi_adi" value="{{ y.name }}" maxlength="100" class="admin-input" style="padding:7px 10px;" required>
+                                                <button type="submit" class="btn-accent-sm">Kaydet</button>
+                                            </div>
+                                            <input type="text" name="iletisim" value="{{ y.contact }}" maxlength="255" placeholder="İletişim bilgisi..." class="admin-input" style="padding:6px 10px; font-size:12px;">
+                                        </form>
+                                    </td>
+                                    <td><span class="count-pill">{{ y.book_count }}</span></td>
+                                    <td>
+                                        <form action="{{ url_for('admin_yayinevi_sil', yayinevi_id=y.id) }}" method="POST" onsubmit="return confirm('{{ y.name }} yayınevini silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn-danger-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-panel-text">Yayınevi kaydı bulunamadı.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

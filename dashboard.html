@@ -1,0 +1,158 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Genel Bakış{% endblock %}
+{% block page_kicker %}YÖNETİCİ PANELİ{% endblock %}
+{% block page_title %}Genel Bakış{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{{ url_for('kitap_ekle') }}" class="primary-button btn-compact">+ Yeni Kitap Ekle</a>
+{% endblock %}
+
+{% block content %}
+    <!-- KPI KARTLARI -->
+    <section class="admin-kpi-grid">
+        <a href="{{ url_for('admin_kitaplar') }}" class="kpi-card">
+            <div class="kpi-icon">📚</div>
+            <div>
+                <span>Toplam Kitap</span>
+                <strong>{{ stats.kitap_sayisi }}</strong>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_siparisler') }}" class="kpi-card">
+            <div class="kpi-icon">📦</div>
+            <div>
+                <span>Toplam Sipariş</span>
+                <strong>{{ stats.siparis_sayisi }}</strong>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_odemeler') }}" class="kpi-card kpi-accent">
+            <div class="kpi-icon">💰</div>
+            <div>
+                <span>Toplam Ciro</span>
+                <strong>{{ "%.2f"|format(stats.toplam_ciro) }} TL</strong>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_kullanicilar') }}" class="kpi-card">
+            <div class="kpi-icon">👥</div>
+            <div>
+                <span>Kayıtlı Kullanıcı</span>
+                <strong>{{ stats.kullanici_sayisi }}</strong>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_siparisler', durum='Onay Bekliyor') }}" class="kpi-card">
+            <div class="kpi-icon">⏳</div>
+            <div>
+                <span>İşlem Bekleyen Sipariş</span>
+                <strong style="color:#ffd166;">{{ stats.bekleyen_siparis }}</strong>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_kitaplar', stok='kritik') }}" class="kpi-card">
+            <div class="kpi-icon">⚠️</div>
+            <div>
+                <span>Kritik Stok (&lt; 5)</span>
+                <strong style="color:#ff7b8a;">{{ stats.kritik_stok }}</strong>
+            </div>
+        </a>
+    </section>
+
+    <!-- HIZLI ERİŞİM -->
+    <section class="admin-quick-bar">
+        <a href="{{ url_for('kitap_ekle') }}" class="quick-chip">+ Kitap Ekle</a>
+        <a href="{{ url_for('admin_kategoriler') }}" class="quick-chip">🏷️ Kategoriler ({{ stats.kategori_sayisi }})</a>
+        <a href="{{ url_for('admin_yazarlar') }}" class="quick-chip">✍️ Yazarlar ({{ stats.yazar_sayisi }})</a>
+        <a href="{{ url_for('admin_yayinevleri') }}" class="quick-chip">🏢 Yayınevleri ({{ stats.yayinevi_sayisi }})</a>
+        <a href="{{ url_for('admin_veritabani') }}" class="quick-chip quick-chip-accent">🗄️ Doğrudan Veritabanı Gezgini</a>
+        <a href="{{ url_for('admin_veritabani', sekme='sql') }}" class="quick-chip quick-chip-accent">⚡ SQL Sorgu Konsolu</a>
+    </section>
+
+    <div class="admin-dashboard-grid">
+        <!-- SON SİPARİŞLER -->
+        <section class="admin-panel-card">
+            <div class="panel-card-head">
+                <h2>Son Siparişler</h2>
+                <a href="{{ url_for('admin_siparisler') }}" class="panel-link">Tümünü Gör →</a>
+            </div>
+            {% if son_siparisler %}
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Müşteri</th>
+                                <th>Tarih</th>
+                                <th>Adet</th>
+                                <th>Tutar</th>
+                                <th>Durum</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in son_siparisler %}
+                                <tr>
+                                    <td><strong>#{{ s.id }}</strong></td>
+                                    <td>{{ s.customer }}</td>
+                                    <td class="muted-cell">{{ s.date }}</td>
+                                    <td>{{ s.item_count }}</td>
+                                    <td class="price-cell">{{ "%.2f"|format(s.total) }} TL</td>
+                                    <td><span class="status-badge {{ durum_sinifi(s.status) }}">{{ s.status }}</span></td>
+                                    <td><a href="{{ url_for('admin_siparis_detay', siparis_id=s.id) }}" class="btn-outline-sm">İncele</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-panel-text">Henüz sipariş kaydı bulunmuyor.</p>
+            {% endif %}
+        </section>
+
+        <!-- KRİTİK STOK & KATEGORİLER -->
+        <div style="display:flex; flex-direction:column; gap:24px;">
+            <section class="admin-panel-card">
+                <div class="panel-card-head">
+                    <h2>Kritik Stoktaki Kitaplar</h2>
+                    <a href="{{ url_for('admin_kitaplar', stok='kritik') }}" class="panel-link">Tümü →</a>
+                </div>
+                {% if kritik_kitaplar %}
+                    <div class="compact-list">
+                        {% for k in kritik_kitaplar %}
+                            <div class="compact-list-row">
+                                <div>
+                                    <strong>{{ k.title }}</strong>
+                                    <small>{{ k.author }} • {{ "%.2f"|format(k.price) }} TL</small>
+                                </div>
+                                <form action="{{ url_for('admin_kitap_stok_guncelle', kitap_id=k.id) }}" method="POST" class="inline-stock-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
+                                    <input type="number" name="stok" value="{{ k.stock }}" min="0" class="mini-input" aria-label="Stok">
+                                    <button type="submit" class="btn-accent-sm">Kaydet</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-panel-text">Kritik stok seviyesinde kitap yok.</p>
+                {% endif %}
+            </section>
+
+            <section class="admin-panel-card">
+                <div class="panel-card-head">
+                    <h2>Kategori Dağılımı</h2>
+                    <a href="{{ url_for('admin_kategoriler') }}" class="panel-link">Yönet →</a>
+                </div>
+                {% if kategori_dagilimi %}
+                    <div class="compact-list">
+                        {% for kat in kategori_dagilimi %}
+                            <div class="compact-list-row">
+                                <span>{{ kat.name }}</span>
+                                <span class="count-pill">{{ kat.count }} kitap</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-panel-text">Henüz kategori bulunmuyor.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

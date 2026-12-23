@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Yönetici Paneli{% endblock %} | Kitaplık</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-shell-body">
+
+    <div class="admin-layout">
+        <!-- SOL MENÜ (SIDEBAR) -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-brand">
+                <a href="{{ url_for('admin_dashboard') }}" class="logo">
+                    <span class="logo-icon">▰</span>kitaplık<span class="logo-dot">.</span>
+                </a>
+                <span class="admin-role-tag">YÖNETİCİ PANELİ</span>
+            </div>
+
+            <nav class="admin-nav">
+                <div class="admin-nav-section">GENEL</div>
+                <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link {% if active_nav == 'dashboard' %}active{% endif %}">
+                    <span>📊</span> Genel Bakış
+                </a>
+
+                <div class="admin-nav-section">KATALOG &amp; SATIŞ</div>
+                <a href="{{ url_for('admin_kitaplar') }}" class="admin-nav-link {% if active_nav == 'kitaplar' %}active{% endif %}">
+                    <span>📚</span> Kitap Yönetimi
+                </a>
+                <a href="{{ url_for('admin_siparisler') }}" class="admin-nav-link {% if active_nav == 'siparisler' %}active{% endif %}">
+                    <span>📦</span> Siparişler
+                </a>
+                <a href="{{ url_for('admin_odemeler') }}" class="admin-nav-link {% if active_nav == 'odemeler' %}active{% endif %}">
+                    <span>💳</span> Ödemeler
+                </a>
+
+                <div class="admin-nav-section">VERİ TABLOLARI</div>
+                <a href="{{ url_for('admin_kategoriler') }}" class="admin-nav-link {% if active_nav == 'kategoriler' %}active{% endif %}">
+                    <span>🏷️</span> Kategoriler
+                </a>
+                <a href="{{ url_for('admin_yazarlar') }}" class="admin-nav-link {% if active_nav == 'yazarlar' %}active{% endif %}">
+                    <span>✍️</span> Yazarlar
+                </a>
+                <a href="{{ url_for('admin_yayinevleri') }}" class="admin-nav-link {% if active_nav == 'yayinevleri' %}active{% endif %}">
+                    <span>🏢</span> Yayınevleri
+                </a>
+                <a href="{{ url_for('admin_kullanicilar') }}" class="admin-nav-link {% if active_nav == 'kullanicilar' %}active{% endif %}">
+                    <span>👥</span> Kullanıcılar
+                </a>
+
+                <div class="admin-nav-section">DOĞRUDAN VERİTABANI</div>
+                <a href="{{ url_for('admin_veritabani') }}" class="admin-nav-link {% if active_nav == 'veritabani' %}active{% endif %}">
+                    <span>🗄️</span> Veritabanı Gezgini &amp; SQL
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <a href="{{ url_for('index') }}" class="admin-nav-link">
+                    <span>🌐</span> Mağazaya Dön
+                </a>
+                <form action="{{ url_for('cikis') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="admin-logout-btn">🚪 Çıkış Yap</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- ANA İÇERİK -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <button type="button" class="admin-menu-toggle" id="sidebarToggle" aria-label="Menüyü aç/kapat">☰</button>
+                    <div>
+                        <span class="subtitle">{% block page_kicker %}YÖNETİM{% endblock %}</span>
+                        <h1 class="admin-page-title">{% block page_title %}Yönetici Paneli{% endblock %}</h1>
+                    </div>
+                </div>
+                <div class="admin-topbar-right">
+                    {% block topbar_actions %}{% endblock %}
+                    <div class="admin-user-chip">
+                        <span class="admin-avatar">{{ (kullanici_adi or 'Y')[0]|upper }}</span>
+                        <div>
+                            <strong>{{ kullanici_adi }}</strong>
+                            <small>{{ kullanici_rol }}</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                {% include 'partials/flashes.html' %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('adminSidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+            }
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

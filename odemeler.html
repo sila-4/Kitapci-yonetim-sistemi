@@ -1,0 +1,76 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Ödemeler{% endblock %}
+{% block page_kicker %}FİNANS{% endblock %}
+{% block page_title %}Ödeme Kayıtları ({{ "%.2f"|format(toplam_odeme) }} TL){% endblock %}
+
+{% block content %}
+    <div class="admin-split-grid">
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Manuel Ödeme Kaydı Ekle</h2>
+            <form action="{{ url_for('admin_odeme_ekle') }}" method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="siparis_id">Sipariş *</label>
+                    <select id="siparis_id" name="siparis_id" required>
+                        <option value="">Sipariş seçiniz</option>
+                        {% for s in siparis_secenekleri %}
+                            <option value="{{ s[0] }}">#{{ s[0] }} — {{ s[1] }} ({{ "%.2f"|format(s[2] or 0) }} TL - {{ s[3] }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="odeme_yontemi">Ödeme Yöntemi *</label>
+                    <input id="odeme_yontemi" name="odeme_yontemi" maxlength="50" value="Nakit / Kapıda Tahsilat" required>
+                </div>
+                <div class="form-group">
+                    <label for="odenen_tutar">Ödenen Tutar (TL) *</label>
+                    <input id="odenen_tutar" type="number" step="0.01" min="0.01" name="odenen_tutar" placeholder="Örn: 150.00" required>
+                </div>
+                <small style="color:var(--muted); font-size:11px;">Ödeme eklendiğinde SQL trigger'ı ilgili siparişin durumunu otomatik olarak 'Ödendi' yapar.</small>
+                <button type="submit" class="submit-button" style="padding:13px;">+ Ödeme Kaydet</button>
+            </form>
+        </section>
+
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Tüm Ödemeler ({{ odemeler|length }})</h2>
+            {% if odemeler %}
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ödeme ID</th>
+                                <th>Sipariş</th>
+                                <th>Müşteri</th>
+                                <th>Tarih</th>
+                                <th>Yöntem</th>
+                                <th>Tutar</th>
+                                <th>Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in odemeler %}
+                                <tr>
+                                    <td class="muted-cell">#{{ p.id }}</td>
+                                    <td><a href="{{ url_for('admin_siparis_detay', siparis_id=p.order_id) }}" class="table-title-link">#{{ p.order_id }}</a></td>
+                                    <td>{{ p.customer_name }}</td>
+                                    <td class="muted-cell">{{ p.date }}</td>
+                                    <td>{{ p.method }}</td>
+                                    <td class="price-cell">{{ "%.2f"|format(p.amount) }} TL</td>
+                                    <td>
+                                        <form action="{{ url_for('admin_odeme_sil', odeme_id=p.id) }}" method="POST" onsubmit="return confirm('#{{ p.id }} numaralı ödeme kaydını silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn-danger-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-panel-text">Henüz ödeme kaydı bulunmuyor.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

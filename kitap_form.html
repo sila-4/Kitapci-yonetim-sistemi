@@ -1,0 +1,120 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{% if mode == 'edit' %}Kitap Düzenle{% else %}Yeni Kitap Ekle{% endif %}{% endblock %}
+{% block page_kicker %}KİTAP YÖNETİMİ{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Kitap Düzenle (#{{ book.id }}){% else %}Yeni Kitap Ekle{% endif %}{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{{ url_for('admin_kitaplar') }}" class="secondary-button btn-compact">← Kitaplara Dön</a>
+{% endblock %}
+
+{% block content %}
+    <div style="max-width: 820px;">
+        <form method="POST" enctype="multipart/form-data" class="book-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="form-group">
+                <label for="kitap_adi">Kitap Adı *</label>
+                <input id="kitap_adi" type="text" name="kitap_adi" maxlength="500" placeholder="Kitap adını giriniz" value="{{ book.title if book else '' }}" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="yazar_id">Yazar *</label>
+                    <select id="yazar_id" name="yazar_id" required>
+                        <option value="">Yazar seçiniz</option>
+                        {% for yazar in yazarlar %}
+                            <option value="{{ yazar[0] }}" {% if book and book.author_id == yazar[0] %}selected{% endif %}>{{ yazar[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="kategori_id">Kategori *</label>
+                    <select id="kategori_id" name="kategori_id" required>
+                        <option value="">Kategori seçiniz</option>
+                        {% for kategori in kategoriler %}
+                            <option value="{{ kategori[0] }}" {% if book and book.category_id == kategori[0] %}selected{% endif %}>{{ kategori[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="yayinevi_id">Yayınevi *</label>
+                    <select id="yayinevi_id" name="yayinevi_id" required>
+                        <option value="">Yayınevi seçiniz</option>
+                        {% for yayinevi in yayinevleri %}
+                            <option value="{{ yayinevi[0] }}" {% if book and book.publisher_id == yayinevi[0] %}selected{% endif %}>{{ yayinevi[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="isbn">ISBN</label>
+                    <input id="isbn" type="text" name="isbn" maxlength="30" placeholder="978..." value="{{ book.isbn if book else '' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fiyat">Fiyat (TL) *</label>
+                    <input id="fiyat" type="number" name="fiyat" min="0" step="0.01" placeholder="Örn: 250.00" value="{{ book.price if book else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stok">Stok Miktarı *</label>
+                    <input id="stok" type="number" name="stok" min="0" step="1" placeholder="Örn: 20" value="{{ book.stock if book else '0' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="yayin_tarihi">Yayın Tarihi</label>
+                    <input id="yayin_tarihi" type="text" name="yayin_tarihi" maxlength="50" placeholder="Örn: 2025-05" value="{{ book.publish_date if book else '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="aciklama">Kitap Açıklaması</label>
+                <textarea id="aciklama" name="aciklama" rows="4" class="admin-textarea" placeholder="Kitap hakkında kısa tanıtım yazısı...">{{ book.description if book else '' }}</textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kapak">Kapak Görseli Yükle</label>
+                    <input id="kapak" type="file" name="kapak" accept=".jpg,.jpeg,.png,.webp">
+                    <small>JPG, JPEG, PNG veya WEBP — En fazla 5 MB.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="kapak_url">veya Kapak Görseli URL</label>
+                    <input id="kapak_url" type="url" name="kapak_url" maxlength="500" placeholder="https://..." value="{{ book.cover if book and book.cover.startswith('http') else '' }}">
+                    <small>Dosya yüklenmezse bu URL kullanılır.</small>
+                </div>
+            </div>
+
+            {% if book and book.cover %}
+                <div class="current-cover-box">
+                    {% if book.cover.startswith('http') %}
+                        <img src="{{ book.cover }}" alt="{{ book.title }}" class="table-thumb" style="width:60px; height:84px;">
+                    {% else %}
+                        <img src="{{ url_for('static', filename=book.cover) }}" alt="{{ book.title }}" class="table-thumb" style="width:60px; height:84px;">
+                    {% endif %}
+                    <div>
+                        <div style="font-size:13px;">Mevcut Kapak Görseli</div>
+                        <label style="display:inline-flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:#ff7b8a; cursor:pointer;">
+                            <input type="checkbox" name="kapagi_kaldir" value="1" style="width:auto;"> Mevcut kapağı kaldır
+                        </label>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div style="display:flex; gap:12px; margin-top:8px;">
+                <button type="submit" class="submit-button">
+                    {% if mode == 'edit' %}Değişiklikleri Kaydet{% else %}Kitabı Kaydet{% endif %}
+                </button>
+                <a href="{{ url_for('admin_kitaplar') }}" class="secondary-button" style="white-space:nowrap;">İptal</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

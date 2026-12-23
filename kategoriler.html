@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Kategoriler{% endblock %}
+{% block page_kicker %}VERİ TABLOLARI{% endblock %}
+{% block page_title %}Kategoriler ({{ kategoriler|length }}){% endblock %}
+
+{% block content %}
+    <div class="admin-split-grid">
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Yeni Kategori Ekle</h2>
+            <form action="{{ url_for('admin_kategori_ekle') }}" method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="kategori_adi">Kategori Adı *</label>
+                    <input id="kategori_adi" name="kategori_adi" maxlength="100" placeholder="Örn: Bilim Kurgu" required>
+                </div>
+                <button type="submit" class="submit-button" style="padding:13px;">+ Kategori Ekle</button>
+            </form>
+        </section>
+
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Mevcut Kategoriler</h2>
+            {% if kategoriler %}
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Kategori Adı (Düzenle)</th>
+                                <th>Kitap</th>
+                                <th>Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for kat in kategoriler %}
+                                <tr>
+                                    <td class="muted-cell">#{{ kat.id }}</td>
+                                    <td>
+                                        <form action="{{ url_for('admin_kategori_duzenle', kategori_id=kat.id) }}" method="POST" class="inline-stock-form">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="text" name="kategori_adi" value="{{ kat.name }}" maxlength="100" class="admin-input" style="padding:8px 12px;" required>
+                                            <button type="submit" class="btn-accent-sm">Kaydet</button>
+                                        </form>
+                                    </td>
+                                    <td><span class="count-pill">{{ kat.book_count }}</span></td>
+                                    <td>
+                                        <form action="{{ url_for('admin_kategori_sil', kategori_id=kat.id) }}" method="POST" onsubmit="return confirm('{{ kat.name }} kategorisini silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn-danger-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-panel-text">Henüz kategori eklenmemiş.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

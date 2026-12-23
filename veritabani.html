@@ -1,0 +1,297 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Veritabanı Yönetimi{% endblock %}
+{% block page_kicker %}DOĞRUDAN SQL SERVER ERİŞİMİ{% endblock %}
+{% block page_title %}Veritabanı Gezgini ({{ db_name or 'KitapSatisDB' }}){% endblock %}
+
+{% block topbar_actions %}
+    <div style="display:flex; gap:8px;">
+        <a href="{{ url_for('admin_veritabani', tablo=selected_table, sekme='tablolar') }}" class="{% if tab != 'sql' %}primary-button{% else %}secondary-button{% endif %} btn-compact">🗄️ Tablo Gezgini</a>
+        <a href="{{ url_for('admin_veritabani', sekme='sql') }}" class="{% if tab == 'sql' %}primary-button{% else %}secondary-button{% endif %} btn-compact">⚡ SQL Konsolu</a>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="db-explorer-layout">
+        <!-- SOL TABLO LİSTESİ -->
+        <aside class="admin-panel-card db-table-list-card">
+            <h2 style="font-size:14px; letter-spacing:1px; color:var(--gold); margin-bottom:14px;">TABLOLAR ({{ tables_info|length }})</h2>
+            <div class="db-table-nav">
+                {% for t in tables_info %}
+                    <a href="{{ url_for('admin_veritabani', tablo=t.name, sekme='tablolar') }}" class="db-table-link {% if tab != 'sql' and selected_table == t.name %}active{% endif %}">
+                        <span>{{ t.name }}</span>
+                        <span class="count-pill">{{ t.count }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- SAĞ ALAN: TABLO GEZGİNİ VEYA SQL KONSOLU -->
+        <div style="min-width:0;">
+            {% if tab == 'sql' %}
+                <section class="admin-panel-card">
+                    <div class="panel-card-head">
+                        <h2>⚡ Doğrudan SQL Sorgu Konsolu</h2>
+                        <span class="demo-badge">T-SQL / SQL SERVER</span>
+                    </div>
+
+                    <div class="sql-presets">
+                        <span style="font-size:12px; color:var(--muted);">Hazır Sorgular:</span>
+                        <button type="button" class="btn-outline-sm sql-preset-btn" data-sql="SELECT TOP 20 * FROM Kitaplar ORDER BY KitapID DESC;">Son 20 Kitap</button>
+                        <button type="button" class="btn-outline-sm sql-preset-btn" data-sql="SELECT * FROM vw_SiparisOzetleri ORDER BY SiparisID DESC;">Sipariş Özetleri (View)</button>
+                        <button type="button" class="btn-outline-sm sql-preset-btn" data-sql="SELECT KitapID, KitapAdi, Fiyat, StokMiktari FROM Kitaplar WHERE StokMiktari < 5 ORDER BY StokMiktari ASC;">Kritik Stoklar</button>
+                        <button type="button" class="btn-outline-sm sql-preset-btn" data-sql="SELECT KullaniciID, AdSoyad, Email, Rol, KayitTarihi FROM Kullanicilar ORDER BY KullaniciID DESC;">Kullanıcılar</button>
+                    </div>
+
+                    <form action="{{ url_for('admin_veritabani_sql') }}" method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <textarea id="sqlEditor" name="sql_query" rows="7" class="sql-editor" placeholder="Örn: SELECT TOP 25 * FROM Kitaplar ORDER BY KitapID DESC;" required>{{ sql_query }}</textarea>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <label class="sql-confirm-check">
+                                <input type="checkbox" name="confirm_write" value="1" style="width:auto;">
+                                <span>INSERT / UPDATE / DELETE gibi veritabanında değişiklik yapan sorguları onaylıyorum</span>
+                            </label>
+                            <button type="submit" class="primary-button btn-compact" style="border:none; cursor:pointer;">▶ Sorguyu Çalıştır</button>
+                        </div>
+                    </form>
+
+                    {% if sql_result %}
+                        <div class="sql-result-box">
+                            {% if sql_result.type == 'table' %}
+                                <div class="panel-card-head" style="margin-bottom:12px;">
+                                    <h3 style="font-size:15px;">Sorgu Sonucu ({{ sql_result.count }} satır{% if sql_result.truncated %} — ilk 500 gösteriliyor{% endif %})</h3>
+                                </div>
+                                {% if sql_result.rows %}
+                                    <div class="table-wrap">
+                                        <table class="admin-table compact-table">
+                                            <thead>
+                                                <tr>
+                                                    {% for col in sql_result.columns %}
+                                                        <th>{{ col }}</th>
+                                                    {% endfor %}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for r in sql_result.rows %}
+                                                    <tr>
+                                                        {% for cell in r %}
+                                                            <td class="db-cell" title="{{ cell }}">{{ cell if cell != '' else 'NULL' }}</td>
+                                                        {% endfor %}
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <p class="empty-panel-text">Sorgu boş sonuç döndürdü.</p>
+                                {% endif %}
+                            {% else %}
+                                <div class="flash-alert success" style="margin:0;">
+                                    <span class="flash-icon">✓</span>
+                                    <span>{{ sql_result.message }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </section>
+            {% else %}
+                <section class="admin-panel-card">
+                    <div class="panel-card-head">
+                        <div>
+                            <h2>Tablo: <span style="color:var(--gold);">{{ selected_table }}</span></h2>
+                            <small style="color:var(--muted);">Toplam {{ total_rows }} kayıt • Birincil Anahtar: <code>{{ pk_col or 'Yok' }}</code></small>
+                        </div>
+                        <button type="button" class="primary-button btn-compact" style="border:none; cursor:pointer;" onclick="openModal('insertRowModal')">+ Yeni Satır Ekle</button>
+                    </div>
+
+                    <!-- SÜTUN ŞEMA ETİKETLERİ -->
+                    <div class="schema-badges">
+                        {% for c in columns %}
+                            <span class="schema-badge {% if c.is_pk %}pk{% endif %}">
+                                {% if c.is_pk %}🔑 {% endif %}<strong>{{ c.name }}</strong>
+                                <small>{{ c.data_type }}{% if c.max_length and c.max_length > 0 %}({{ c.max_length }}){% endif %}{% if c.is_identity %} • ID{% endif %}</small>
+                            </span>
+                        {% endfor %}
+                    </div>
+
+                    <!-- ARAMA -->
+                    <form method="GET" action="{{ url_for('admin_veritabani') }}" class="admin-filter-bar" style="margin-top:16px;">
+                        <input type="hidden" name="tablo" value="{{ selected_table }}">
+                        <input type="hidden" name="sekme" value="tablolar">
+                        <input type="text" name="search" value="{{ search }}" placeholder="'{{ selected_table }}' tablosunda ara..." class="admin-input" style="flex:1;">
+                        <button type="submit" class="btn-accent-md">Ara</button>
+                        {% if search %}
+                            <a href="{{ url_for('admin_veritabani', tablo=selected_table) }}" class="btn-outline-md">Temizle</a>
+                        {% endif %}
+                    </form>
+
+                    {% if rows %}
+                        <div class="table-wrap">
+                            <table class="admin-table compact-table">
+                                <thead>
+                                    <tr>
+                                        {% for c in columns %}
+                                            <th>{{ c.name }}</th>
+                                        {% endfor %}
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for r in rows %}
+                                        <tr>
+                                            {% for cell in r.display %}
+                                                <td class="db-cell" title="{{ cell }}">{{ cell if cell != '' else 'NULL' }}</td>
+                                            {% endfor %}
+                                            <td>
+                                                <div class="row-actions">
+                                                    <button
+                                                        type="button"
+                                                        class="btn-outline-sm edit-db-row-btn"
+                                                        data-pk="{{ r.pk }}"
+                                                        data-row='{{ r.raw | tojson }}'
+                                                    >Düzenle</button>
+                                                    <form action="{{ url_for('admin_veritabani_satir_sil', tablo_adi=selected_table) }}" method="POST" onsubmit="return confirm('{{ selected_table }} tablosundaki #{{ r.pk }} kaydını silmek istediğinize emin misiniz?');">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                        <input type="hidden" name="pk_value" value="{{ r.pk }}">
+                                                        <button type="submit" class="btn-danger-sm">Sil</button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if total_pages > 1 %}
+                            <nav class="pagination" style="margin-top:22px;">
+                                {% if page > 1 %}
+                                    <a href="{{ url_for('admin_veritabani', tablo=selected_table, search=search, page=page-1) }}">← Önceki</a>
+                                {% endif %}
+                                {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+                                    <a href="{{ url_for('admin_veritabani', tablo=selected_table, search=search, page=p) }}" class="{% if p == page %}active{% endif %}">{{ p }}</a>
+                                {% endfor %}
+                                {% if page < total_pages %}
+                                    <a href="{{ url_for('admin_veritabani', tablo=selected_table, search=search, page=page+1) }}">Sonraki →</a>
+                                {% endif %}
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <p class="empty-panel-text">Bu tabloda kayıt bulunamadı.</p>
+                    {% endif %}
+                </section>
+
+                <!-- YENİ SATIR EKLE MODALI -->
+                <div class="admin-modal-backdrop" id="insertRowModal">
+                    <div class="admin-modal">
+                        <div class="admin-modal-head">
+                            <h3>{{ selected_table }} — Yeni Kayıt Ekle</h3>
+                            <button type="button" class="modal-close-btn" onclick="closeModal('insertRowModal')">✕</button>
+                        </div>
+                        <form action="{{ url_for('admin_veritabani_satir_ekle', tablo_adi=selected_table) }}" method="POST" class="admin-modal-body">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            {% for c in columns %}
+                                {% if not c.is_identity %}
+                                    <div class="form-group">
+                                        <label>
+                                            {{ c.name }}
+                                            <small style="color:var(--muted); font-weight:400;">({{ c.data_type }}{% if not c.is_nullable and not c.default %} *{% endif %})</small>
+                                        </label>
+                                        <input
+                                            type="{% if selected_table == 'Kullanicilar' and c.name == 'Sifre' %}password{% else %}text{% endif %}"
+                                            name="col_{{ c.name }}"
+                                            placeholder="{% if c.default %}Varsayılan: {{ c.default }}{% elif c.is_nullable %}NULL (isteğe bağlı){% else %}Zorunlu değer{% endif %}"
+                                            {% if not c.is_nullable and not c.default %}required{% endif %}
+                                        >
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                            <div class="admin-modal-foot">
+                                <button type="button" class="btn-outline-md" onclick="closeModal('insertRowModal')">İptal</button>
+                                <button type="submit" class="btn-accent-md">Kaydı Ekle</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SATIR DÜZENLE MODALI -->
+                <div class="admin-modal-backdrop" id="editRowModal">
+                    <div class="admin-modal">
+                        <div class="admin-modal-head">
+                            <h3>{{ selected_table }} — Kayıt Düzenle (<span id="editPkLabel"></span>)</h3>
+                            <button type="button" class="modal-close-btn" onclick="closeModal('editRowModal')">✕</button>
+                        </div>
+                        <form action="{{ url_for('admin_veritabani_satir_guncelle', tablo_adi=selected_table) }}" method="POST" class="admin-modal-body">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="pk_value" id="editPkInput">
+                            {% for c in columns %}
+                                {% if not c.is_identity and not c.is_pk %}
+                                    <div class="form-group">
+                                        <label>
+                                            {{ c.name }}
+                                            <small style="color:var(--muted); font-weight:400;">({{ c.data_type }})</small>
+                                        </label>
+                                        <input
+                                            type="{% if selected_table == 'Kullanicilar' and c.name == 'Sifre' %}password{% else %}text{% endif %}"
+                                            name="col_{{ c.name }}"
+                                            id="edit_col_{{ c.name }}"
+                                            placeholder="{% if selected_table == 'Kullanicilar' and c.name == 'Sifre' %}Değiştirmek istemiyorsanız boş bırakın{% elif c.is_nullable %}NULL{% endif %}"
+                                        >
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                            <div class="admin-modal-foot">
+                                <button type="button" class="btn-outline-md" onclick="closeModal('editRowModal')">İptal</button>
+                                <button type="submit" class="btn-accent-md">Güncelle</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('show');
+    }
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+    }
+
+    document.querySelectorAll('.admin-modal-backdrop').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('show');
+        });
+    });
+
+    document.querySelectorAll('.edit-db-row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pk = btn.getAttribute('data-pk');
+            const rowData = JSON.parse(btn.getAttribute('data-row') || '{}');
+            document.getElementById('editPkInput').value = pk;
+            document.getElementById('editPkLabel').textContent = '#' + pk;
+            Object.entries(rowData).forEach(([col, val]) => {
+                const input = document.getElementById('edit_col_' + col);
+                if (input) input.value = val;
+            });
+            openModal('editRowModal');
+        });
+    });
+
+    document.querySelectorAll('.sql-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const editor = document.getElementById('sqlEditor');
+            if (editor) {
+                editor.value = btn.getAttribute('data-sql');
+                editor.focus();
+            }
+        });
+    });
+</script>
+{% endblock %}

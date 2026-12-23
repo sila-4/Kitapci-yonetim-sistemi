@@ -1,0 +1,74 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Yazarlar{% endblock %}
+{% block page_kicker %}VERİ TABLOLARI{% endblock %}
+{% block page_title %}Yazarlar ({{ yazarlar|length }}){% endblock %}
+
+{% block content %}
+    <div class="admin-split-grid">
+        <section class="admin-panel-card">
+            <h2 style="font-size:18px; margin-bottom:18px;">Yeni Yazar Ekle</h2>
+            <form action="{{ url_for('admin_yazar_ekle') }}" method="POST" style="display:flex; flex-direction:column; gap:14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="yazar_adi">Yazar Adı *</label>
+                    <input id="yazar_adi" name="yazar_adi" maxlength="100" placeholder="Örn: Sabahattin Ali" required>
+                </div>
+                <div class="form-group">
+                    <label for="biyografi">Biyografi</label>
+                    <textarea id="biyografi" name="biyografi" rows="4" class="admin-textarea" placeholder="İsteğe bağlı yazar biyografisi..."></textarea>
+                </div>
+                <button type="submit" class="submit-button" style="padding:13px;">+ Yazar Ekle</button>
+            </form>
+        </section>
+
+        <section class="admin-panel-card">
+            <form method="GET" action="{{ url_for('admin_yazarlar') }}" class="admin-filter-bar" style="margin-bottom:18px;">
+                <input type="text" name="search" value="{{ search }}" placeholder="Yazar ara..." class="admin-input" style="flex:1;">
+                <button type="submit" class="btn-accent-md">Ara</button>
+                {% if search %}<a href="{{ url_for('admin_yazarlar') }}" class="btn-outline-md">Temizle</a>{% endif %}
+            </form>
+
+            {% if yazarlar %}
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Yazar &amp; Biyografi</th>
+                                <th>Kitap</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for y in yazarlar %}
+                                <tr>
+                                    <td class="muted-cell">#{{ y.id }}</td>
+                                    <td>
+                                        <form action="{{ url_for('admin_yazar_duzenle', yazar_id=y.id) }}" method="POST" style="display:flex; flex-direction:column; gap:6px;">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <div class="inline-stock-form">
+                                                <input type="text" name="yazar_adi" value="{{ y.name }}" maxlength="100" class="admin-input" style="padding:7px 10px;" required>
+                                                <button type="submit" class="btn-accent-sm">Kaydet</button>
+                                            </div>
+                                            <input type="text" name="biyografi" value="{{ y.bio }}" placeholder="Biyografi..." class="admin-input" style="padding:6px 10px; font-size:12px;">
+                                        </form>
+                                    </td>
+                                    <td><span class="count-pill">{{ y.book_count }}</span></td>
+                                    <td>
+                                        <form action="{{ url_for('admin_yazar_sil', yazar_id=y.id) }}" method="POST" onsubmit="return confirm('{{ y.name }} yazarını silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn-danger-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-panel-text">Yazar kaydı bulunamadı.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

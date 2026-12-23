@@ -1,0 +1,78 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Sipariş Yönetimi{% endblock %}
+{% block page_kicker %}SATIŞ YÖNETİMİ{% endblock %}
+{% block page_title %}Siparişler ({{ siparisler|length }}){% endblock %}
+
+{% block content %}
+    <section class="admin-panel-card">
+        <form method="GET" action="{{ url_for('admin_siparisler') }}" class="admin-filter-bar">
+            <input type="text" name="search" value="{{ search }}" placeholder="Sipariş no, müşteri adı veya e-posta ara..." class="admin-input" style="flex:2;">
+            <select name="durum" class="admin-input" style="flex:1;">
+                <option value="">Tüm Durumlar</option>
+                {% for d in siparis_durumlari %}
+                    <option value="{{ d }}" {% if durum_filtre == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-accent-md">Filtrele</button>
+            <a href="{{ url_for('admin_siparisler') }}" class="btn-outline-md">Sıfırla</a>
+        </form>
+
+        {% if siparisler %}
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Sipariş No</th>
+                            <th>Müşteri</th>
+                            <th>Tarih</th>
+                            <th>Ürün</th>
+                            <th>Ödeme</th>
+                            <th>Tutar</th>
+                            <th>Durum Güncelle</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in siparisler %}
+                            <tr>
+                                <td><strong>#{{ s.id }}</strong></td>
+                                <td>
+                                    <div>{{ s.customer_name }}</div>
+                                    <small class="muted-sub">{{ s.customer_email }}</small>
+                                </td>
+                                <td class="muted-cell">{{ s.date }}</td>
+                                <td>{{ s.item_count }} adet</td>
+                                <td class="muted-cell">{{ s.payment_method }}</td>
+                                <td class="price-cell">{{ "%.2f"|format(s.total) }} TL</td>
+                                <td>
+                                    <form action="{{ url_for('admin_siparis_durum_guncelle', siparis_id=s.id) }}" method="POST" class="inline-stock-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                                        <select name="durum" class="mini-select">
+                                            {% for d in siparis_durumlari %}
+                                                <option value="{{ d }}" {% if s.status == d %}selected{% endif %}>{{ d }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn-accent-sm">✓</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a href="{{ url_for('admin_siparis_detay', siparis_id=s.id) }}" class="btn-outline-sm">Detay</a>
+                                        <form action="{{ url_for('admin_siparis_sil', siparis_id=s.id) }}" method="POST" onsubmit="return confirm('#{{ s.id }} numaralı siparişi kalıcı olarak silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn-danger-sm">Sil</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-panel-text">Kayıtlı sipariş bulunamadı.</p>
+        {% endif %}
+    </section>
+{% endblock %}

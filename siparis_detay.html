@@ -1,104 +1,110 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sipariş #{{ siparis.id }} | Kitaplık</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% extends 'admin/base_admin.html' %}
 
-    {% include 'partials/navbar.html' %}
+{% block title %}Sipariş #{{ siparis.id }}{% endblock %}
+{% block page_kicker %}SİPARİŞ DETAYI{% endblock %}
+{% block page_title %}Sipariş #{{ siparis.id }}{% endblock %}
 
-    <main class="orders-page container">
-        <a href="{{ url_for('siparislerim') }}" class="back-link" style="margin-bottom:20px;">← Siparişlerime Dön</a>
+{% block topbar_actions %}
+    <a href="{{ url_for('admin_siparisler') }}" class="secondary-button btn-compact">← Siparişlere Dön</a>
+{% endblock %}
 
-        {% include 'partials/flashes.html' %}
-
-        <div class="order-detail-header">
-            <div>
-                <span class="subtitle">SİPARİŞ DETAYI</span>
-                <h1 class="page-serif-title">Sipariş #{{ siparis.id }}</h1>
-                <p style="color:var(--muted); margin-top:6px;">Oluşturulma Tarihi: {{ siparis.date }}</p>
+{% block content %}
+    <div class="order-detail-grid">
+        <section class="admin-panel-card">
+            <div class="panel-card-head">
+                <h2>Sipariş Kalemleri</h2>
+                <span class="status-badge {{ durum_sinifi(siparis.status) }}">{{ siparis.status }}</span>
             </div>
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <span class="status-badge {{ durum_sinifi(siparis.status) }}" style="font-size:13px; padding:8px 16px;">{{ siparis.status }}</span>
-                {% if siparis.can_cancel %}
-                    <form action="{{ url_for('siparis_iptal', siparis_id=siparis.id) }}" method="POST" onsubmit="return confirm('#{{ siparis.id }} numaralı siparişi iptal etmek istediğinize emin misiniz?');">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                        <button type="submit" class="btn-danger-sm">Siparişi İptal Et</button>
-                    </form>
-                {% endif %}
-            </div>
-        </div>
 
-        <div class="order-detail-grid">
-            <section class="checkout-card" style="margin:0;">
-                <h2 class="checkout-section-title">Sipariş Edilen Kitaplar</h2>
-                <div class="order-items-preview" style="padding:0;">
-                    {% for item in siparis.kalemler %}
-                        <div class="order-item-row">
-                            <div class="order-item-info">
-                                {% if item.cover and item.cover.startswith('http') %}
-                                    <img src="{{ item.cover }}" alt="{{ item.title }}" class="order-thumb">
-                                {% elif item.cover %}
-                                    <img src="{{ url_for('static', filename=item.cover) }}" alt="{{ item.title }}" class="order-thumb">
-                                {% else %}
-                                    <div class="order-thumb order-thumb-placeholder">📖</div>
-                                {% endif %}
-                                <div>
-                                    <a href="{{ url_for('kitap_detay', kitap_id=item.book_id) }}" class="order-item-title">{{ item.title }}</a>
-                                    <p class="order-item-sub">{{ item.author }}</p>
-                                    <p class="order-item-sub">{{ item.quantity }} adet × {{ "%.2f"|format(item.unit_price) }} TL</p>
-                                </div>
-                            </div>
-                            <strong class="order-item-subtotal">{{ "%.2f"|format(item.subtotal) }} TL</strong>
-                        </div>
-                    {% endfor %}
-                </div>
-                <div class="checkout-total-row">
-                    <span>Sipariş Toplamı</span>
-                    <strong>{{ "%.2f"|format(siparis.total) }} TL</strong>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Kitap</th>
+                            <th>Adet</th>
+                            <th>Birim Fiyat</th>
+                            <th>Ara Toplam</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in siparis.kalemler %}
+                            <tr>
+                                <td>
+                                    <div class="table-book-cell">
+                                        {% if item.cover and item.cover.startswith('http') %}
+                                            <img src="{{ item.cover }}" alt="{{ item.title }}" class="table-thumb">
+                                        {% elif item.cover %}
+                                            <img src="{{ url_for('static', filename=item.cover) }}" alt="{{ item.title }}" class="table-thumb">
+                                        {% else %}
+                                            <div class="table-thumb table-thumb-empty">📖</div>
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ item.title }}</strong>
+                                            <small class="muted-sub">{{ item.author }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ "%.2f"|format(item.unit_price) }} TL</td>
+                                <td class="price-cell">{{ "%.2f"|format(item.subtotal) }} TL</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="checkout-total-row" style="margin-top:20px;">
+                <span>Toplam Sipariş Tutarı</span>
+                <strong>{{ "%.2f"|format(siparis.total) }} TL</strong>
+            </div>
+        </section>
+
+        <aside style="display:flex; flex-direction:column; gap:20px;">
+            <section class="admin-panel-card">
+                <h2 style="font-size:16px; margin-bottom:16px;">Sipariş Durumunu Güncelle</h2>
+                <form action="{{ url_for('admin_siparis_durum_guncelle', siparis_id=siparis.id) }}" method="POST" style="display:flex; flex-direction:column; gap:12px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <select name="durum" class="admin-input">
+                        {% for d in siparis_durumlari %}
+                            <option value="{{ d }}" {% if siparis.status == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                    <small style="color:var(--muted); font-size:11px;">Not: 'İptal Edildi' seçilirse ürün stokları otomatik geri iade edilir.</small>
+                    <button type="submit" class="submit-button" style="padding:12px;">Durumu Güncelle</button>
+                </form>
+            </section>
+
+            <section class="admin-panel-card">
+                <h2 style="font-size:16px; margin-bottom:14px;">Müşteri ve Teslimat</h2>
+                <div class="info-list">
+                    <div><span>Müşteri</span><strong>{{ siparis.customer_name }}</strong></div>
+                    <div><span>E-posta</span><strong>{{ siparis.customer_email }}</strong></div>
+                    <div><span>Sipariş Tarihi</span><strong>{{ siparis.date }}</strong></div>
+                    <div><span>Telefon</span><strong>{{ siparis.phone }}</strong></div>
+                    <div><span>Teslimat Adresi</span><strong>{{ siparis.address }}</strong></div>
                 </div>
             </section>
 
-            <aside style="display:flex; flex-direction:column; gap:20px;">
-                <section class="checkout-card" style="margin:0;">
-                    <h2 class="checkout-section-title">Teslimat Bilgileri</h2>
+            <section class="admin-panel-card">
+                <h2 style="font-size:16px; margin-bottom:14px;">Ödeme Geçmişi</h2>
+                {% if siparis.payments %}
                     <div class="info-list">
-                        <div><span>Alıcı</span><strong>{{ siparis.customer_name }}</strong></div>
-                        <div><span>E-posta</span><strong>{{ siparis.customer_email }}</strong></div>
-                        <div><span>Telefon</span><strong>{{ siparis.phone }}</strong></div>
-                        <div><span>Adres</span><strong>{{ siparis.address }}</strong></div>
+                        {% for p in siparis.payments %}
+                            <div>
+                                <span>#{{ p.id }} • {{ p.date }} • {{ p.method }}</span>
+                                <strong style="color:#77c99b;">{{ "%.2f"|format(p.amount) }} TL</strong>
+                            </div>
+                        {% endfor %}
                     </div>
-                </section>
+                {% else %}
+                    <p style="color:var(--muted); font-size:13px;">Henüz ödeme kaydı eklenmemiş.</p>
+                {% endif %}
 
-                <section class="checkout-card" style="margin:0;">
-                    <h2 class="checkout-section-title">Ödeme Kayıtları</h2>
-                    {% if siparis.payments %}
-                        <div class="info-list">
-                            {% for p in siparis.payments %}
-                                <div>
-                                    <span>{{ p.date }} • {{ p.method }}</span>
-                                    <strong style="color:#77c99b;">{{ "%.2f"|format(p.amount) }} TL</strong>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <p style="color:var(--muted); font-size:13px;">Henüz tamamlanmış ödeme kaydı bulunmuyor (Kapıda Ödeme / Beklemede).</p>
-                    {% endif %}
-                </section>
-            </aside>
-        </div>
-    </main>
-
-    <footer>
-        <div class="container footer-content">
-            <a href="{{ url_for('index') }}" class="logo">kitaplık<span class="logo-dot">.</span></a>
-            <p>Her kitap yeni bir başlangıçtır.</p>
-            <span>© 2026 Kitaplık. Tüm hakları saklıdır.</span>
-        </div>
-    </footer>
-
-</body>
-</html>
+                <form action="{{ url_for('admin_siparis_sil', siparis_id=siparis.id) }}" method="POST" style="margin-top:20px;" onsubmit="return confirm('#{{ siparis.id }} numaralı siparişi silmek istediğinize emin misiniz?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn-danger-sm" style="width:100%; padding:10px;">Siparişi Kalıcı Olarak Sil</button>
+                </form>
+            </section>
+        </aside>
+    </div>
+{% endblock %}
