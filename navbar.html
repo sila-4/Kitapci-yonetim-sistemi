@@ -1,0 +1,40 @@
+<header class="navbar">
+    <div class="container nav-content">
+        <a href="{{ url_for('index') }}" class="logo">
+            <span class="logo-icon">▰</span>kitaplık<span class="logo-dot">.</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Ana Sayfa</a>
+            <a href="{{ url_for('index') }}#kitaplar">Kitaplar</a>
+            <a href="{{ url_for('index') }}#ozellikler">Hakkımızda</a>
+            {% if kullanici_id %}
+                <a href="{{ url_for('siparislerim') }}" class="{% if request.endpoint in ('siparislerim', 'siparis_detay') %}active{% endif %}">Siparişlerim</a>
+            {% endif %}
+            {% if is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-admin-pill">⚙ Yönetici Paneli</a>
+            {% endif %}
+        </nav>
+
+        <div class="nav-right">
+            <div class="nav-account">
+                {% if kullanici_adi %}
+                    <span class="nav-user-greeting">Merhaba, <strong>{{ kullanici_adi }}</strong></span>
+                    <form action="{{ url_for('cikis') }}" method="POST" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="nav-account-button">Çıkış</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('giris') }}">Giriş Yap</a>
+                    <a href="{{ url_for('kayit_ol') }}" class="nav-account-button">Üye Ol</a>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('sepet') }}" class="nav-cart">
+                <span class="cart-icon">🛒</span>
+                <span>Sepetim</span>
+                <span class="cart-count">{{ sepet_adet }}</span>
+            </a>
+        </div>
+    </div>
+</header>
